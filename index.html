@@ -11,7 +11,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <!-- Google Font: Plus Jakarta Sans -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
   <!-- Supabase JS Client SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -63,10 +63,24 @@
     <source id="videoSource" src="" type="video/mp4">
   </video>
 
-  <div class="max-w-2xl w-full space-y-6 z-10 py-8">
+  <div class="max-w-2xl w-full space-y-4 z-10 py-8">
 
-    <!-- CONTAINER UTAMA FORMAT TRANSAKSI -->
-    <div class="bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
+    <!-- MENU NAVIGASI HALAMAN UTAMA -->
+    <div class="grid grid-cols-2 gap-2 p-1.5 bg-zinc-950/85 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-lg">
+      <button onclick="switchMainPage('transaksi')" id="nav-transaksi" class="py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        <span>Format Transaksi</span>
+      </button>
+      <button onclick="switchMainPage('cekgrup')" id="nav-cekgrup" class="py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
+        <i class="fa-solid fa-magnifying-glass-location"></i>
+        <span>Cek Grup & Web</span>
+      </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 1: FORMAT TRANSAKSI                               -->
+    <!-- ========================================================= -->
+    <div id="page-transaksi" class="bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
       
       <!-- Header & Fitur Ganti Background -->
       <div class="flex items-center justify-between border-b border-zinc-800 pb-5 mb-6">
@@ -134,6 +148,91 @@
           <i class="fa-solid fa-paper-plane text-emerald-200 text-base"></i>
           <span id="btnText">Kirim Transaksi</span>
         </button>
+      </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 2: CEK GRUP & WEB                                 -->
+    <!-- ========================================================= -->
+    <div id="page-cekgrup" class="hidden bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
+      
+      <!-- Header Cek Grup -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-5 mb-6">
+        <div class="flex items-center space-x-3.5">
+          <div class="p-2.5 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 shadow-inner flex items-center justify-center w-12 h-12">
+            <i class="fa-solid fa-sitemap text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-lg md:text-xl font-bold tracking-tight text-white">CEK GRUPING & PIC WEB</h1>
+            <p class="text-xs text-zinc-400 mt-0.5">Otomatis menyesuaikan jadwal shift WIB</p>
+          </div>
+        </div>
+
+        <!-- Live Jam WIB -->
+        <div class="bg-black border border-zinc-800 px-3.5 py-2 rounded-xl text-right">
+          <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Waktu WIB Saat Ini</div>
+          <div id="liveWibClock" class="text-xs md:text-sm font-mono-code font-bold text-emerald-400">--:--:-- WIB</div>
+        </div>
+      </div>
+
+      <!-- Input Cari Nama Web -->
+      <div class="space-y-3 mb-6">
+        <div class="flex justify-between items-center text-xs text-zinc-300">
+          <label for="webSearchInput" class="font-semibold tracking-wide">Masukkan Nama Web:</label>
+          <div class="flex items-center gap-2">
+            <button onclick="pasteWebSearch()" class="text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1.5 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+              <i class="fa-regular fa-clipboard"></i> Paste
+            </button>
+            <button onclick="clearWebSearch()" class="text-zinc-400 hover:text-white transition flex items-center gap-1 font-semibold bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800">
+              <i class="fa-solid fa-xmark"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
+            <i class="fa-solid fa-globe"></i>
+          </div>
+          <input type="text" id="webSearchInput" oninput="handleWebSearch()" autocomplete="off"
+            class="w-full bg-black border border-zinc-800 focus:border-emerald-500/80 text-white placeholder-zinc-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
+            placeholder="Ketik nama web, contoh: KRATONBET...">
+        </div>
+
+        <!-- Saran / Autocomplete Cepat -->
+        <div id="webSuggestions" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- KARTU HASIL CEK GRUPING -->
+      <div id="grupResultCard" class="bg-black border border-zinc-800 rounded-2xl p-6 text-center space-y-3 shadow-inner transition-all">
+        <div class="text-zinc-500 text-xs">
+          <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
+          Ketik nama web di atas untuk menampilkan Gruping & PIC bertugas
+        </div>
+      </div>
+
+      <!-- Opsi Simulasi Jam Manual (Opsional jika ingin cek jadwal jam tertentu) -->
+      <div class="mt-5 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+        <label class="flex items-center gap-2 cursor-pointer select-none">
+          <input type="checkbox" id="useManualTime" onchange="toggleManualTime()" class="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0">
+          <span>Simulasi cek jam tertentu (WIB):</span>
+        </label>
+        <input type="time" id="manualTimeInput" value="09:00" disabled onchange="handleWebSearch()"
+          class="bg-black border border-zinc-800 text-zinc-300 disabled:opacity-40 rounded-lg px-2.5 py-1 font-mono-code text-xs focus:border-emerald-500 outline-none">
+      </div>
+
+      <!-- Info Ringkasan Jadwal Shift -->
+      <div class="mt-5 bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-4 text-[11px] text-zinc-400 space-y-1.5">
+        <div class="font-bold text-zinc-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+          <i class="fa-regular fa-clock text-emerald-400"></i> Ketentuan Shift (08:30 – 20:30 WIB):
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono-code">
+          <div>• <span class="text-emerald-400 font-bold">GRUP 1:</span> FAZRUL / ALESANDRO</div>
+          <div>• <span class="text-emerald-400 font-bold">GRUP 2:</span> YUAN / RISKY</div>
+          <div>• <span class="text-emerald-400 font-bold">GRUP 3:</span> BANG ARI / NIDA</div>
+          <div>• <span class="text-emerald-400 font-bold">GRUP 4:</span> WAHYU / GILANG</div>
+          <div class="sm:col-span-2">• <span class="text-emerald-400 font-bold">GRUP 5:</span> Tanpa Nama (Hanya GRUPING 5)</div>
+        </div>
       </div>
 
     </div>
@@ -209,12 +308,279 @@
 
     let currentTab = 'GRUPING 1';
 
+    // =========================================================================
+    // DATABASE MAPPING WEB KE GRUP 1 - 5
+    // =========================================================================
+    const WEB_GROUPS = {
+      1: [
+        "KRATONBET","BARABET78","TEMBUS78","DINDA77","TITAN79","MANTUL189","ANGKASA189","PANGLIMA88","BASTIAN89",
+        "MAWAR189","NABILA77","SOBAT189","MULIA189","TARUNG189","VENOM189","KAPTEN189","SPARTAN95","DORY189",
+        "TOKEK88","GUL911","KRISTAL78","KONG77","KADITA77","TULUS78","MISTERIBET77","MUSTIKA78","LAKSANA189",
+        "REBELBET77","RESTU189","NITA77","DAPLAY88","DEMON189","PIK138","MEDIASLOT78","KALISTA88","MERPATI97",
+        "INDOXSLOT","PIALA45","KANJENG78","WWB9","KOBOY911","PODIUM78","VIVAMASTER78","BOGEM10","ALUNA89",
+        "URANUS189","PURI189","CUPANG189","REX88","DEWI69","BIGWIN189","ULTRAS79","BANDIT78","TENYOM189",
+        "IKAN189","GEN189","JURAGAN4D","PRINCEBET88","GAP8","CINTA78","RAJAALAM89","AKURAT79","LINGKARAN78",
+        "ARMADA365","TIGER189","MAHAR78","GOD911","SALJU189","ANAKBOS88","RJM88","WIBU189","TEKNO189",
+        "ACAK77","DIVA55","DELA77","YOMAN189","TARING78","BYON189","VEGETA9","MVP97","ZAN89","RAJAXSLOT",
+        "SEPUH78","TIKET365"
+      ],
+      2: [
+        "DINA189","GWEN189","REMI189","BUNGA189","FAUNA189","MEDIABOLA78","MAHADEWI77","ROMA99","PANDAWA79",
+        "VETERAN78","BAGINDA189","BISNIS189","NAVIBET","CUMI189","ATLAS189","MAHAGACOR77","ANDALAN69","OMBAK189",
+        "HANTAM88","KARTEL189","DALAS189","ANGKER77","ANAKDINA88","KIOS55","BIDURI189","ALAMBET","BANTER89",
+        "GARASI189","LION8","SAFA911","MAFIAJUDI77","JOS189","AYOGAS99","VILABET78","KRATOS79","SALSA18",
+        "KOIN555","JUARA189","PRAKAS78","KAISAR189","KASTA88","OSAKA78","PASIEN77","SEKAWAN78","ASMARA189",
+        "PARADEWA89","ARIMBI89","JAYA125","HANOMAN77","BCL138","TULIP189","PUTRAWIN78","HANA189","BAE69",
+        "PENDEKAR79","KUPAS78","ASIACASINO89","MIKASA189","PRABU99","KEY365","MAYOR79","IDESLOT","SATSET189",
+        "FAMILIA88","PRIMABET78","AKAR189","SABAT88","MARATON89","BOLAKAWAN","GOZO78","RAJAXWIN78","SCORPIO99",
+        "BINTANG189","ZORO10","GEBI189","CANDU189","MASBRO97","SATRIA78","AMEL189","JHON77","TEMPUR78","BOB69",
+        "LEO78","GOLDEN189"
+      ],
+      3: [
+        "MAHABET77","HAU88","ARIES95","TW88","MELATI189","SONIC126","KAGURA189","DW77","PECUT189",
+        "RAJAVEGAS","BORNEO189","SADEWA189","MAFIABOLA77","ANAKRAJA77","IGUANA126","MEDUSA79","MONATA189","SILA911",
+        "KUDA189","WAKANDA189","LENTERA189","REPUBLIK365","LAURA77","WANGI89","BOSDEAL88","KENZO168","EMAS128",
+        "JAROT88","BRAGA89","FANATIK99","APG9","SAKTI79","NANDA78","TEXAS189","MEGAXWIN","KONGLO10",
+        "PASTIBET78","PATRIOT77","KAITO189","PABLO77","RAJA189","BIGCOIN78","PRABUSPORTS","BETTOR365","TEROR78",
+        "MAHACUAN77","RANDOM77","BARBAR365","ELSA78","PANGERAN911","WOLES189","WAK69","MAHESA189","KONOHA189",
+        "SUARA89","YOLANDA77","M303","HOLIDAY88","RATUVEGAS","MATA365","CARLOS77","REGALBET","HORAS79",
+        "KASTIL89","UCUP911","HANTU777","JENDRAL189","SAMBA189","VIBE189","TUPAY79","JAGO189","SABANA88",
+        "MUTIARA78","ROYAL189","HOKI805","FORTUNASPORTS","SATEBET","MORTAL78","MERAK78","ASTON138","PARTAI911",
+        "TAHTA77","PREMAN189"
+      ],
+      4: [
+        "HBO9","BIGBET78","ORIN23","GASPOL189","RAJAPLAY","TEMAN69","OXIBET88","NOZA78","GURITA77",
+        "SELENA88","TEPE78","GLORY97","PESONA77","PUSAKA189","DOLPIN78","ARMORBET78","ATM189","DOSIS77",
+        "TINJU189","AGENDADU","RIMBA189","CITRABET77","BANTENG128","KICAU189","TANIA77","KACA189","BETA77",
+        "METEOR189","NEMO189","PAMOR88","JVS88","QRIS189","AURA19","ZUMA78","HARUKA89","TAMENG78",
+        "KRAMAT77","PUB189","SOLANA189","SULTAN189","LELE189","AVATAR79","MEKAR189","BIGSPORTS78","ABADI79",
+        "TARGET78","BOLABET189","GERBANG189","DUDUNG78","BOTAK189","FLORA77","LETNAN189","ARWANA189","KURAMA189",
+        "TAKA89","ALPA189","SUHU189","PELANGI189","GG189","TUTOR78","YAKUZA77","DAHLIA19","TERATAI189",
+        "JALANG189","ABILAWA99","EDM88","CUAN805","BANTAI189","DANA189","AKATSUKI189","SAHARA88","BIG805",
+        "SINGA189","KETUA911","FORTUNA189","TEBAS125","KELAS189","VIRAL365","ARJUNA189","BAHTERA78","ADSPORTS",
+        "TABRAK189","IMPOR88","SELIR77"
+      ],
+      5: [
+        "PARARAJA77","RATU555","APOLO189","SAKURA189","AMOSBET77","JDM88","SERASI189","TAXIBET88","MIDAS189",
+        "MENYALA78","LOGAM189","VIRGO95","KIARA88","BASKARA89","ASOKA189","STUDIOBET78","JAVA189","CAKAR125",
+        "SINAGA79","GEMBUL189","DOYOK365","FIONA77","RADEN99","ZENTA189","BIGBOS79","DIANA77","ROSTER77",
+        "MAHKOTA78","OVERBOLA","SEROJA189","SINAR79","MBAH189","COMBAT911","ISTANA189","DAGET189","MISTIS79",
+        "PADUKA77","SISKA78","ERIKA79","MADARA77","BARGES78","MIMIN79","MAFIA78","BETAWIN88","MOKIN79",
+        "ARONBET88","PINALTI45","KENCANA189","MURKA79","BRODI77","AZURA77","CRYPTOBET77","HALONA189","KOTA189",
+        "GUNDALA189","GACOR189","AGS9","MATADOR78","RITUAL79","KOALA89","NIKA168","SANJAYA78","PELUANG77",
+        "KENANGA19","SAMBORA77","SPIN189","KARMA79","MOMO189","ARTA189","BAMBU189","HINATA78","MICU189",
+        "NAGA911","BABA189","BIGCOR78","KASLOY","NILAM189","VALID77","ALASKA79","ASGAR10","SRIKANDI189",
+        "TAKERU365","GANESA189","HARUM189"
+      ]
+    };
+
+    // Buat lookup map cepat (UPPERCASE -> nomor grup)
+    const WEB_TO_GROUP_MAP = {};
+    const ALL_WEBS = [];
+    Object.entries(WEB_GROUPS).forEach(([grupNum, webs]) => {
+      webs.forEach(w => {
+        const clean = w.trim().toUpperCase();
+        WEB_TO_GROUP_MAP[clean] = parseInt(grupNum, 10);
+        ALL_WEBS.push(clean);
+      });
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('inputText').addEventListener('input', updateCharCount);
       loadSavedBackground();
       fetchLatestBackgroundFromStorage();
+      startWibClock();
     });
 
+    // =========================================================================
+    // NAVIGASI HALAMAN (FORMAT TRANSAKSI <-> CEK GRUP & WEB)
+    // =========================================================================
+    function switchMainPage(page) {
+      const pageTx = document.getElementById('page-transaksi');
+      const pageGrup = document.getElementById('page-cekgrup');
+      const navTx = document.getElementById('nav-transaksi');
+      const navGrup = document.getElementById('nav-cekgrup');
+
+      const activeClass = "py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20";
+      const inactiveClass = "py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900";
+
+      if (page === 'transaksi') {
+        pageTx.classList.remove('hidden');
+        pageGrup.classList.add('hidden');
+        navTx.className = activeClass;
+        navGrup.className = inactiveClass;
+      } else {
+        pageTx.classList.add('hidden');
+        pageGrup.classList.remove('hidden');
+        navGrup.className = activeClass;
+        navTx.className = inactiveClass;
+        document.getElementById('webSearchInput').focus();
+      }
+    }
+
+    // =========================================================================
+    // LOGIKA JAM WIB & PENENTUAN PIC SHIFT
+    // =========================================================================
+    function getCurrentWibMinutesAndLabel() {
+      const useManual = document.getElementById('useManualTime')?.checked;
+      if (useManual) {
+        const val = document.getElementById('manualTimeInput').value || "09:00";
+        const [h, m] = val.split(':').map(Number);
+        return {
+          totalMinutes: (h * 60) + m,
+          timeLabel: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} WIB (Simulasi)`
+        };
+      }
+
+      // Hitung Waktu WIB (UTC+7) secara akurat di zona waktu mana pun
+      const now = new Date();
+      const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const wibDate = new Date(utcMs + (7 * 3600000));
+
+      const hours = wibDate.getHours();
+      const minutes = wibDate.getMinutes();
+      const seconds = wibDate.getSeconds();
+
+      return {
+        totalMinutes: (hours * 60) + minutes,
+        timeLabel: `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')} WIB`
+      };
+    }
+
+    function startWibClock() {
+      const update = () => {
+        const { timeLabel } = getCurrentWibMinutesAndLabel();
+        const clockEl = document.getElementById('liveWibClock');
+        if (clockEl) clockEl.textContent = timeLabel;
+      };
+      update();
+      setInterval(update, 1000);
+    }
+
+    function toggleManualTime() {
+      const checked = document.getElementById('useManualTime').checked;
+      document.getElementById('manualTimeInput').disabled = !checked;
+      handleWebSearch();
+    }
+
+    function getShiftOutputText(grupNum, totalMinutes) {
+      // Jam 08:30 (510 menit) sampai 20:30 (1230 menit)
+      const isDayShift = totalMinutes >= (8 * 60 + 30) && totalMinutes <= (20 * 60 + 30);
+
+      switch (grupNum) {
+        case 1:
+          return `GRUPING 1 - ${isDayShift ? 'FAZRUL' : 'ALESANDRO'}`;
+        case 2:
+          return `GRUPING 2 - ${isDayShift ? 'YUAN' : 'RISKY'}`;
+        case 3:
+          return `GRUPING 3 - ${isDayShift ? 'BANG ARI' : 'NIDA'}`;
+        case 4:
+          return `GRUPING 4 - ${isDayShift ? 'WAHYU' : 'GILANG'}`;
+        case 5:
+          return `GRUPING 5`;
+        default:
+          return `TIDAK DITEMUKAN`;
+      }
+    }
+
+    function handleWebSearch() {
+      const inputEl = document.getElementById('webSearchInput');
+      const query = inputEl.value.trim().toUpperCase();
+      const cardEl = document.getElementById('grupResultCard');
+      const suggEl = document.getElementById('webSuggestions');
+
+      if (!query) {
+        suggEl.innerHTML = '';
+        cardEl.innerHTML = `
+          <div class="text-zinc-500 text-xs">
+            <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
+            Ketik nama web di atas untuk menampilkan Gruping & PIC bertugas
+          </div>
+        `;
+        return;
+      }
+
+      // Filter saran web yang mengandung kata kunci
+      const matches = ALL_WEBS.filter(w => w.includes(query)).slice(0, 8);
+      suggEl.innerHTML = matches.map(w => `
+        <button onclick="selectWebSuggestion('${w}')" 
+          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800'}">
+          ${w}
+        </button>
+      `).join('');
+
+      // Cek kecocokan persis, atau jika hanya 1 hasil yang cocok
+      let matchedWeb = WEB_TO_GROUP_MAP[query] ? query : (matches.length === 1 ? matches[0] : null);
+
+      if (matchedWeb) {
+        const grupNum = WEB_TO_GROUP_MAP[matchedWeb];
+        const { totalMinutes, timeLabel } = getCurrentWibMinutesAndLabel();
+        const isDayShift = totalMinutes >= (8 * 60 + 30) && totalMinutes <= (20 * 60 + 30);
+        const resultText = getShiftOutputText(grupNum, totalMinutes);
+
+        cardEl.innerHTML = `
+          <div class="space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-mono-code">
+              <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> • ${isDayShift ? 'Shift Pagi/Siang (08:30-20:30)' : 'Shift Malam (20:31-08:29)'}
+            </div>
+
+            <div id="finalGrupOutput" class="text-2xl md:text-3xl font-extrabold tracking-wide text-white font-mono-code bg-zinc-950 border border-emerald-500/30 py-4 px-4 rounded-2xl shadow-inner select-all">
+              ${resultText}
+            </div>
+
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button onclick="copyGrupResult('${resultText}')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+                <i class="fa-regular fa-copy"></i>
+                <span id="copyGrupBtnText">Salin Hasil</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        cardEl.innerHTML = `
+          <div class="text-amber-400/90 text-xs space-y-1">
+            <i class="fa-solid fa-circle-question text-lg mb-1 block"></i>
+            <div>Web <strong>"${query}"</strong> belum cocok persis. ${matches.length > 0 ? 'Pilih salah satu saran di atas.' : 'Periksa kembali ejaan nama web.'}</div>
+          </div>
+        `;
+      }
+    }
+
+    function selectWebSuggestion(webName) {
+      document.getElementById('webSearchInput').value = webName;
+      handleWebSearch();
+    }
+
+    async function pasteWebSearch() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('webSearchInput').value = text.trim();
+        handleWebSearch();
+      } catch (err) {
+        alert('Gagal membaca clipboard.');
+      }
+    }
+
+    function clearWebSearch() {
+      const input = document.getElementById('webSearchInput');
+      input.value = '';
+      handleWebSearch();
+      input.focus();
+    }
+
+    function copyGrupResult(text) {
+      const btnText = document.getElementById('copyGrupBtnText');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btnText.textContent = '✓ Tersalin!';
+          setTimeout(() => btnText.textContent = 'Salin Hasil', 1800);
+        });
+      }
+    }
+
+    // =========================================================================
+    // SUPABASE BACKGROUND SYNC & PARSER TRANSAKSI (ASLI)
+    // =========================================================================
     bgChannel.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
         bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
@@ -364,7 +730,6 @@
       } catch (err) { alert('Gagal membaca clipboard.'); }
     }
 
-    // --- LOGIKA UTAMA PARSER LOKAL (DISAMAKAN DENGAN CEK DEPO PYTHON) ---
     function processAndShowResult() {
       const rawText = document.getElementById('inputText').value;
       if (!rawText.trim()) {
@@ -426,7 +791,6 @@
           }
         }
 
-        // 1. Cari Baris Withdraw Terbaru (Paling Atas) & Nominal WD
         let nominalWD = 0;
         let withdrawIndex = -1;
 
@@ -448,7 +812,6 @@
           }
         }
 
-        // 2. Cari Total Kemenangan (Ambil tepat di samping Withdraw -> kolom Sebelum Transaksi)
         let maxKemenangan = 0;
         if (withdrawIndex !== -1) {
           const wdWindow = lines.slice(withdrawIndex, Math.min(withdrawIndex + 4, lines.length)).join(" ");
@@ -477,7 +840,6 @@
           }
         }
 
-        // 3. Cari Deposit Terakhir (Topup / Topup Cepat pertama dari atas, abaikan Auto Give Money)
         let depositTerakhir = 0;
         for (let i = 0; i < lines.length; i++) {
           const line = lines[i];
@@ -545,7 +907,6 @@
         const depoLastStr = depositTerakhir.toLocaleString("en-US");
         const penutupA7 = "mohon bantu cek ya pak/bu sah atau tidak🙏";
 
-        // Format Standar (A1)
         const isiA1 = `Web : ${web}
 Username : ${username}
 User ID : ${userId}
@@ -555,7 +916,6 @@ Kemenangan Provider : ${kemenanganProviderText}
 
 ${penutupA7}`;
 
-        // Format Khusus (50Jt - 99.9Jt)
         const isiA3 = `WEB : ${web}
 USERNAME : ${username}
 NOMINAL WD : ${nomWdStr}
@@ -563,7 +923,6 @@ BANK :
 
 Sudah di check dan sah, boleh di format ka ?`;
 
-        // Format WD Di Atas 100Jt (A2)
         const isiA2 = `FORMAT WD DI ATAS 100JT
 
 ID : ${username}
