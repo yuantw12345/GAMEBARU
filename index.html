@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FORMAT TRANSAKSI ELEGAN — Dashboard</title>
-  
+  <title>FORMAT TRANSAKSI ELEGAN</title>
   <link rel="icon" type="image/png" href="https://i.postimg.cc/PJm0RN95/X-removebg-preview.png">
-
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -15,334 +13,340 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background:
-        radial-gradient(circle at 10% 10%, rgba(124, 58, 237, 0.22), transparent 35%),
-        radial-gradient(circle at 90% 90%, rgba(6, 182, 212, 0.18), transparent 35%),
-        #050712;
+      background-color: #0b0d14;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
     }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
     #bgVideo {
-      position: fixed; right: 0; bottom: 0;
-      min-width: 100%; min-height: 100%;
-      object-fit: cover; z-index: -10;
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      min-width: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      z-index: -10;
     }
-    .bento-card {
-      background: linear-gradient(155deg, rgba(16, 20, 42, 0.84), rgba(8, 11, 24, 0.90));
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .glass-card {
+      background: rgba(16, 18, 27, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
-    .nav-pill-active {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.95), rgba(14, 165, 233, 0.9));
-      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+    .nav-pill {
+      background: rgba(16, 18, 27, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .glow-active {
-      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #06b6d4 100%);
-      box-shadow: 0 6px 22px rgba(124, 58, 237, 0.4), 0 0 14px rgba(6, 182, 212, 0.25);
+    .emerald-active {
+      background: linear-gradient(135deg, #00a878 0%, #009168 100%);
+      box-shadow: 0 4px 16px rgba(0, 168, 120, 0.35);
     }
-    .glow-active:hover {
-      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #22d3ee 100%);
-      box-shadow: 0 8px 28px rgba(139, 92, 246, 0.55), 0 0 18px rgba(34, 211, 238, 0.4);
+    .emerald-active:hover {
+      background: linear-gradient(135deg, #00ba86 0%, #00a275 100%);
+      box-shadow: 0 6px 20px rgba(0, 186, 134, 0.45);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(10, 12, 26, 0.8); }
-    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.5); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(34, 211, 238, 0.8); }
+    ::-webkit-scrollbar-track { background: #10121b; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 168, 120, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00a878; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex items-center justify-center p-3 md:p-6 relative overflow-x-hidden">
+<body class="text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 md:p-6 relative overflow-x-hidden">
 
   <!-- VIDEO BACKGROUND -->
   <video id="bgVideo" autoplay muted loop playsinline class="hidden">
     <source id="videoSource" src="" type="video/mp4">
   </video>
 
-  <!-- DASHBOARD WRAPPER: SIDEBAR + MAIN BENTO AREA -->
-  <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 z-10">
+  <!-- TOP NAVIGATION BAR (3 MENU SEJAJAR) -->
+  <div class="w-full max-w-2xl nav-pill rounded-2xl p-1.5 mb-3.5 flex items-center justify-between gap-1.5 z-10">
+    <button type="button" onclick="switchMainPage('transaksi')" id="nav-transaksi"
+      class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 emerald-active text-white">
+      <i class="fa-solid fa-file-invoice"></i>
+      <span>Format Transaksi</span>
+    </button>
+    <button type="button" onclick="switchMainPage('cekgrup')" id="nav-cekgrup"
+      class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Cek Grup &amp; Web</span>
+    </button>
+    <button type="button" onclick="switchMainPage('ceknamagrup')" id="nav-ceknamagrup"
+      class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>Cek Nama Grup</span>
+    </button>
+  </div>
 
-    <!-- ================= SIDEBAR KIRI ================= -->
-    <aside class="bento-card rounded-3xl p-5 flex flex-col justify-between gap-6">
-      <div class="space-y-6">
-        <!-- Brand Logo -->
-        <div class="flex items-center gap-3 pb-4 border-b border-white/10">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-500/30 to-cyan-500/20 border border-violet-400/30 flex items-center justify-center shrink-0">
-            <img src="https://i.postimg.cc/PJm0RN95/X-removebg-preview.png" alt="Logo" class="w-6 h-6 object-contain">
+  <!-- MAIN CONTAINER -->
+  <div class="w-full max-w-2xl z-10">
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 1: FORMAT TRANSAKSI (TANPA PILIHAN GRUP 1-5)      -->
+    <!-- ========================================================= -->
+    <div id="page-transaksi" class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-[#141926] border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <img src="https://i.postimg.cc/PJm0RN95/X-removebg-preview.png" alt="Logo" class="w-7 h-7 object-contain">
           </div>
           <div>
-            <div class="font-extrabold text-sm tracking-tight text-white leading-tight">CEK TRANSAKSI</div>
-            <div class="text-[11px] text-cyan-300/80 font-medium">Workspace v3.0</div>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white uppercase leading-tight">
+              FORMAT CEK TRANSAKSI
+            </h1>
+            <div class="text-xs text-slate-400 mt-1 flex items-center gap-2">
+              <span>Target Proses:</span>
+              <span id="currentTabLabel" class="font-mono-code font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/35 px-2.5 py-0.5 rounded-md text-[11px]">
+                ALL GRUP
+              </span>
+            </div>
           </div>
         </div>
 
-        <!-- Navigasi Vertikal -->
-        <nav class="space-y-2">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-2 mb-2">Menu Utama</div>
-          <button onclick="switchMainPage('transaksi')" id="nav-transaksi" class="w-full py-3 px-3.5 rounded-2xl font-bold text-xs md:text-sm transition flex items-center gap-3 nav-pill-active text-white shadow-lg">
-            <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
-            <span>Format Transaksi</span>
-          </button>
-          <button onclick="switchMainPage('cekgrup')" id="nav-cekgrup" class="w-full py-3 px-3.5 rounded-2xl font-semibold text-xs md:text-sm transition flex items-center gap-3 text-slate-400 hover:text-white hover:bg-white/5">
-            <i class="fa-solid fa-magnifying-glass-location w-5 text-center"></i>
-            <span>Cek Grup & Web</span>
-          </button>
-          <button onclick="switchMainPage('ceknamagrup')" id="nav-ceknamagrup" class="w-full py-3 px-3.5 rounded-2xl font-semibold text-xs md:text-sm transition flex items-center gap-3 text-slate-400 hover:text-white hover:bg-white/5">
-            <i class="fa-solid fa-layer-group w-5 text-center"></i>
-            <span>Cek Nama Grup</span>
-          </button>
-        </nav>
-      </div>
-
-      <!-- Footer Sidebar: Jam WIB + Kontrol Background -->
-      <div class="space-y-3 pt-4 border-t border-white/10">
-        <div class="bg-[#060917]/80 border border-white/10 rounded-2xl p-3">
-          <div class="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Waktu WIB Live</div>
-          <div id="liveWibClock" class="text-xs font-mono-code font-bold text-cyan-400 mt-0.5">--:--:-- WIB</div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <label class="flex-1 cursor-pointer bg-white/[0.04] hover:bg-white/[0.09] text-slate-200 px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition border border-white/10" title="Upload & Sync Video/BG">
-            <i class="fa-solid fa-cloud-arrow-up text-cyan-400"></i>
-            <span>Background</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <label class="cursor-pointer bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition border border-white/10" title="Upload & Sync Video/BG">
+            <i class="fa-solid fa-cloud-arrow-up text-emerald-400"></i>
+            <span class="hidden sm:inline">Background</span>
             <input type="file" id="bgUploader" accept="video/mp4,image/*" class="hidden" onchange="uploadAndSyncBackground(event)">
           </label>
-          <button id="btnResetBg" onclick="resetAndSyncBackground()" class="hidden bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 p-2.5 rounded-xl text-xs transition border border-rose-500/25" title="Reset Background Default">
+          <button type="button" id="btnResetBg" onclick="resetAndSyncBackground()"
+            class="bg-rose-950/60 hover:bg-rose-900/70 text-rose-400 px-3 py-2 rounded-xl text-xs transition border border-rose-500/30"
+            title="Reset Background Default">
             <i class="fa-solid fa-trash-can"></i>
           </button>
         </div>
       </div>
-    </aside>
 
-    <!-- ================= KONTEN UTAMA KANAN ================= -->
-    <main class="min-w-0">
-
-      <!-- ========================================================= -->
-      <!-- HALAMAN 1: FORMAT TRANSAKSI (LAYOUT 2 KOLOM BENTO)        -->
-      <!-- ========================================================= -->
-      <div id="page-transaksi" class="space-y-4">
-        <!-- Header Bar -->
-        <div class="bento-card rounded-3xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">FORMAT CEK TRANSAKSI</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Tempel data transaksi lalu kirim — otomatis mendeteksi WD 50Jt–99.9Jt &amp; ≥100Jt.</p>
-          </div>
-          <div class="flex items-center gap-2 bg-violet-500/15 border border-violet-400/30 px-3.5 py-2 rounded-2xl">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span id="currentTabLabel" class="text-xs font-mono-code font-bold text-cyan-300">ALL GRUP</span>
-          </div>
+      <!-- Area Input Transaksi -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="inputText" class="text-xs sm:text-sm font-bold text-slate-200">
+            Tempel Data Transaksi:
+          </label>
+          <button type="button" onclick="pasteFromClipboard()"
+            class="text-emerald-300 hover:text-emerald-200 transition flex items-center gap-1.5 font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 px-3 py-1.5 rounded-lg border border-emerald-500/30 text-xs">
+            <i class="fa-regular fa-clipboard"></i>
+            <span>Paste Teks</span>
+          </button>
         </div>
 
-        <!-- Panel Tunggal: Area Input & Tombol Kirim -->
-        <div class="grid grid-cols-1 gap-4">
-          <div class="bento-card rounded-3xl p-5 md:p-6 flex flex-col gap-4">
-            <div class="flex items-center justify-between gap-2">
-              <label for="inputText" class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-                <i class="fa-solid fa-align-left text-cyan-400"></i> Tempel Data Transaksi
-              </label>
-              <button onclick="pasteFromClipboard()" class="text-cyan-300 hover:text-white transition flex items-center gap-1.5 font-bold bg-cyan-500/15 hover:bg-cyan-500/25 px-3 py-1.5 rounded-xl border border-cyan-400/30 text-xs">
-                <i class="fa-regular fa-clipboard"></i> Paste Teks
-              </button>
-            </div>
+        <div class="relative">
+          <textarea id="inputText" rows="8"
+            class="w-full bg-[#06070c]/95 border border-white/10 focus:border-emerald-400/70 text-slate-100 placeholder-slate-500 rounded-2xl p-4 focus:outline-none transition resize-none text-xs sm:text-sm leading-relaxed font-mono-code"
+            placeholder="Tempel atau paste data transaksi di sini..."></textarea>
+          <div class="absolute bottom-3 right-3.5 text-[11px] text-slate-400 pointer-events-none font-mono-code bg-[#0c0e16]/90 px-2 py-0.5 rounded">
+            <span id="charCount">0</span> kar
+          </div>
+        </div>
+      </div>
 
-            <div class="relative flex-1 flex flex-col">
-              <textarea id="inputText" rows="9" class="w-full flex-1 bg-[#050814]/90 border border-white/10 focus:border-cyan-400/70 text-slate-100 placeholder-slate-600 rounded-2xl p-4 focus:outline-none transition resize-none text-sm leading-relaxed font-mono-code shadow-inner" placeholder="Tempel atau paste data transaksi di sini..."></textarea>
-              <div class="absolute bottom-3 right-4 text-[11px] text-slate-500 pointer-events-none font-mono-code bg-[#050814]/80 px-2 py-0.5 rounded-md">
-                <span id="charCount">0</span> kar
-              </div>
-            </div>
+      <div id="statusBox" class="hidden p-3 rounded-xl text-xs flex items-center gap-2.5 font-medium border bg-[#090b12]"></div>
 
-            <div id="statusBox" class="hidden p-3 rounded-2xl text-xs flex items-center gap-2.5 font-medium border bg-[#060917]/90"></div>
+      <!-- Tombol Kirim Transaksi -->
+      <button type="button" id="sendBtn" onclick="processAndShowResult()"
+        class="w-full emerald-active active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2.5 text-sm">
+        <i class="fa-solid fa-paper-plane"></i>
+        <span id="btnText">Kirim Transaksi</span>
+      </button>
+    </div>
 
-            <button id="sendBtn" onclick="processAndShowResult()" class="w-full glow-active active:scale-[0.99] text-white font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center space-x-2 text-sm tracking-wide">
-              <i class="fa-solid fa-paper-plane text-base"></i>
-              <span id="btnText">Kirim Transaksi</span>
+    <!-- ========================================================= -->
+    <!-- HALAMAN 2: CEK GRUP & WEB (SHIFT WIB + EDITABLE SUPABASE) -->
+    <!-- ========================================================= -->
+    <div id="page-cekgrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white uppercase">CEK GRUPING &amp; PIC WEB</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Otomatis menyesuaikan jadwal shift WIB (08:30 – 20:30 WIB).</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-mono-code bg-[#06070c]/90 border border-white/10 px-3 py-1.5 rounded-xl">
+          <span class="text-slate-400">WIB:</span>
+          <span id="liveWibClock" class="text-emerald-400 font-bold">--:--:-- WIB</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#06070c]/80 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer select-none text-slate-300">
+          <input type="checkbox" id="useManualTime" onchange="toggleManualTime()" class="rounded border-white/20 text-emerald-500 focus:ring-0">
+          <span>Simulasi Jam:</span>
+          <input type="time" id="manualTimeInput" value="09:00" disabled onchange="handleWebSearch()"
+            class="bg-transparent text-emerald-300 disabled:opacity-40 font-mono-code text-xs outline-none">
+        </label>
+        <span class="text-[11px] text-slate-400 font-mono-code">Shift Siang: 08:30–20:30 WIB</span>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex justify-between items-center text-xs text-slate-300">
+          <label for="webSearchInput" class="font-bold">Cari Nama Web:</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="pasteWebSearch()"
+              class="text-emerald-300 hover:text-emerald-200 transition flex items-center gap-1.5 font-semibold bg-emerald-500/15 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+              <i class="fa-regular fa-clipboard"></i> Paste
+            </button>
+            <button type="button" onclick="clearWebSearch()"
+              class="text-slate-400 hover:text-white transition flex items-center gap-1 font-semibold bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+              <i class="fa-solid fa-xmark"></i> Reset
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- ========================================================= -->
-      <!-- HALAMAN 2: CEK GRUP & WEB (SHIFT WIB)                     -->
-      <!-- ========================================================= -->
-      <div id="page-cekgrup" class="hidden space-y-4">
-        <div class="bento-card rounded-3xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">CEK GRUPING & PIC WEB</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Otomatis menyesuaikan jadwal shift WIB (08:30 – 20:30 WIB).</p>
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+            <i class="fa-solid fa-globe"></i>
           </div>
-          <label class="flex items-center gap-2 cursor-pointer select-none bg-[#060917]/80 border border-white/10 px-3 py-2 rounded-xl text-xs text-slate-300">
-            <input type="checkbox" id="useManualTime" onchange="toggleManualTime()" class="rounded bg-[#141736] border-indigo-500/30 text-violet-500 focus:ring-0">
-            <span>Simulasi Jam:</span>
-            <input type="time" id="manualTimeInput" value="09:00" disabled onchange="handleWebSearch()" class="bg-transparent text-cyan-300 disabled:opacity-40 font-mono-code text-xs outline-none">
-          </label>
+          <input type="text" id="webSearchInput" oninput="handleWebSearch()" autocomplete="off"
+            class="w-full bg-[#06070c]/95 border border-white/10 focus:border-emerald-400/70 text-white placeholder-slate-500 rounded-2xl pl-11 pr-4 py-3.5 text-sm font-mono-code uppercase tracking-wider focus:outline-none transition"
+            placeholder="Ketik nama web, contoh: KRATONBET...">
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-4">
-          <!-- Kiri: Cari & Hasil -->
-          <div class="bento-card rounded-3xl p-6 space-y-4">
-            <div class="flex justify-between items-center text-xs text-slate-300">
-              <label for="webSearchInput" class="font-bold uppercase tracking-wider">Cari Nama Web</label>
-              <div class="flex items-center gap-2">
-                <button onclick="pasteWebSearch()" class="text-cyan-300 hover:text-white transition flex items-center gap-1.5 font-bold bg-cyan-500/15 px-2.5 py-1 rounded-lg border border-cyan-400/30">
-                  <i class="fa-regular fa-clipboard"></i> Paste
-                </button>
-                <button onclick="clearWebSearch()" class="text-slate-400 hover:text-white transition flex items-center gap-1 font-semibold bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
-                  <i class="fa-solid fa-xmark"></i> Reset
-                </button>
-              </div>
-            </div>
+        <div id="webSuggestions" class="flex flex-wrap gap-1.5"></div>
+      </div>
 
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
-                <i class="fa-solid fa-globe"></i>
-              </div>
-              <input type="text" id="webSearchInput" oninput="handleWebSearch()" autocomplete="off"
-                class="w-full bg-[#050814]/90 border border-white/10 focus:border-cyan-400/80 text-white placeholder-slate-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
-                placeholder="Ketik nama web, contoh: KRATONBET...">
-            </div>
-
-            <div id="webSuggestions" class="flex flex-wrap gap-1.5"></div>
-
-            <div id="grupResultCard" class="bg-[#050814]/90 border border-white/10 rounded-2xl p-6 text-center space-y-3 shadow-inner">
-              <div class="text-slate-500 text-xs">
-                <i class="fa-solid fa-keyboard text-lg mb-2 block text-slate-600"></i>
-                Ketik nama web di atas untuk menampilkan Gruping & PIC bertugas
-              </div>
-            </div>
-          </div>
-
-          <!-- Kanan: Jadwal Shift PIC (Editable & Sync Supabase) -->
-          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <div class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <i class="fa-regular fa-clock text-cyan-400"></i> Jadwal Shift PIC
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" id="btnToggleEditShift" onclick="toggleShiftEditMode()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10 transition flex items-center gap-1">
-                    <i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>
-                  </button>
-                  <button type="button" id="btnSaveShift" onclick="saveShiftSchedulesToSupabase()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold glow-active text-white transition flex items-center gap-1">
-                    <i class="fa-solid fa-floppy-disk"></i> <span>Simpan</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Mode Tampilan -->
-              <div id="shiftDisplayList" class="space-y-2 text-xs font-mono-code"></div>
-
-              <!-- Mode Edit -->
-              <div id="shiftEditList" class="hidden space-y-2 text-xs font-mono-code"></div>
-
-              <div id="shiftSyncStatus" class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
-                <span><i class="fa-solid fa-database text-violet-400 mr-1"></i> Tabel: <code class="text-cyan-300">shift_schedules</code></span>
-                <span id="shiftSyncBadge" class="text-emerald-400 font-semibold">Default / Sync</span>
-              </div>
-            </div>
-          </div>
+      <div id="grupResultCard" class="bg-[#06070c]/90 border border-white/10 rounded-2xl p-5 text-center space-y-3">
+        <div class="text-slate-500 text-xs">
+          <i class="fa-solid fa-keyboard text-lg mb-2 block text-slate-600"></i>
+          Ketik nama web di atas untuk menampilkan Gruping &amp; PIC bertugas
         </div>
       </div>
 
-      <!-- ========================================================= -->
-      <!-- HALAMAN 3: CEK NAMA GRUP                                  -->
-      <!-- ========================================================= -->
-      <div id="page-ceknamagrup" class="hidden space-y-4">
-        <div class="bento-card rounded-3xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">CEK NAMA GRUP WEB</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Masukkan nama web untuk melihat nama grup dan seluruh anggotanya.</p>
+      <!-- Jadwal Shift PIC (Editable & Simpan Supabase) -->
+      <div class="bg-[#06070c]/85 border border-white/10 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+            <i class="fa-regular fa-clock text-emerald-400"></i> Jadwal Shift PIC
           </div>
-          <div class="bg-[#060917]/80 border border-white/10 px-4 py-2 rounded-2xl text-right">
-            <div class="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Total Database</div>
-            <div class="text-sm font-mono-code font-bold text-cyan-400"><span id="totalCustomGroups">34</span> GRUP</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnToggleEditShift" onclick="toggleShiftEditMode()"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 hover:bg-white/10 text-emerald-300 border border-white/10 transition flex items-center gap-1">
+              <i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>
+            </button>
+            <button type="button" id="btnSaveShift" onclick="saveShiftSchedulesToSupabase()"
+              class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold emerald-active text-white transition flex items-center gap-1">
+              <i class="fa-solid fa-floppy-disk"></i> <span>Simpan</span>
+            </button>
           </div>
         </div>
 
-        <div class="bento-card rounded-3xl p-6 space-y-4">
-          <div class="flex justify-between items-center text-xs text-slate-300">
-            <label for="customWebSearchInput" class="font-bold uppercase tracking-wider">Cari Nama Web</label>
-            <div class="flex items-center gap-2">
-              <button onclick="pasteCustomWebSearch()" class="text-cyan-300 hover:text-white transition flex items-center gap-1.5 font-bold bg-cyan-500/15 px-2.5 py-1 rounded-lg border border-cyan-400/30">
-                <i class="fa-regular fa-clipboard"></i> Paste
-              </button>
-              <button onclick="clearCustomWebSearch()" class="text-slate-400 hover:text-white transition flex items-center gap-1 font-semibold bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
-                <i class="fa-solid fa-xmark"></i> Reset
-              </button>
-            </div>
-          </div>
+        <div id="shiftDisplayList" class="space-y-1.5 text-xs font-mono-code"></div>
+        <div id="shiftEditList" class="hidden space-y-2 text-xs font-mono-code"></div>
 
-          <div class="relative">
-            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
-              <i class="fa-solid fa-magnifying-glass"></i>
-            </div>
-            <input type="text" id="customWebSearchInput" oninput="handleCustomWebSearch()" autocomplete="off"
-              class="w-full bg-[#050814]/90 border border-white/10 focus:border-cyan-400/80 text-white placeholder-slate-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
-              placeholder="Ketik nama web, contoh: BIG805, SULTAN189...">
-          </div>
+        <div class="text-[11px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5">
+          <span>Supabase: <code class="text-emerald-300">shift_schedules</code></span>
+          <span id="shiftSyncBadge" class="text-emerald-400 font-semibold">Default / Sync</span>
+        </div>
+      </div>
+    </div>
 
-          <div id="customWebSuggestions" class="flex flex-wrap gap-1.5"></div>
-
-          <div id="customGrupResultCard" class="bg-[#050814]/90 border border-white/10 rounded-2xl p-6 text-center space-y-3 shadow-inner">
-            <div class="text-slate-500 text-xs">
-              <i class="fa-solid fa-keyboard text-lg mb-2 block text-slate-600"></i>
-              Ketik nama web di atas untuk menampilkan Nama Grupnya
-            </div>
-          </div>
+    <!-- ========================================================= -->
+    <!-- HALAMAN 3: CEK NAMA GRUP                                  -->
+    <!-- ========================================================= -->
+    <div id="page-ceknamagrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
+        <div>
+          <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white uppercase">CEK NAMA GRUP WEB</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Masukkan nama web untuk melihat nama grup dan anggotanya.</p>
+        </div>
+        <div class="bg-[#06070c]/90 border border-white/10 px-3.5 py-2 rounded-xl text-right">
+          <div class="text-[10px] text-slate-500 uppercase font-bold">Total Grup</div>
+          <div class="text-sm font-mono-code font-bold text-emerald-400"><span id="totalCustomGroups">34</span> GRUP</div>
         </div>
       </div>
 
-    </main>
+      <div class="space-y-2.5">
+        <div class="flex justify-between items-center text-xs text-slate-300">
+          <label for="customWebSearchInput" class="font-bold">Cari Nama Web:</label>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="pasteCustomWebSearch()"
+              class="text-emerald-300 hover:text-emerald-200 transition flex items-center gap-1.5 font-semibold bg-emerald-500/15 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+              <i class="fa-regular fa-clipboard"></i> Paste
+            </button>
+            <button type="button" onclick="clearCustomWebSearch()"
+              class="text-slate-400 hover:text-white transition flex items-center gap-1 font-semibold bg-white/5 px-2.5 py-1 rounded-lg border border-white/10">
+              <i class="fa-solid fa-xmark"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-500">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <input type="text" id="customWebSearchInput" oninput="handleCustomWebSearch()" autocomplete="off"
+            class="w-full bg-[#06070c]/95 border border-white/10 focus:border-emerald-400/70 text-white placeholder-slate-500 rounded-2xl pl-11 pr-4 py-3.5 text-sm font-mono-code uppercase tracking-wider focus:outline-none transition"
+            placeholder="Ketik nama web, contoh: BIG805, SULTAN189...">
+        </div>
+
+        <div id="customWebSuggestions" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="customGrupResultCard" class="bg-[#06070c]/90 border border-white/10 rounded-2xl p-5 text-center space-y-3">
+        <div class="text-slate-500 text-xs">
+          <i class="fa-solid fa-keyboard text-lg mb-2 block text-slate-600"></i>
+          Ketik nama web di atas untuk menampilkan Nama Grupnya
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- POP-UP MODAL HASIL FORMAT -->
-  <div id="resultModal" class="fixed inset-0 bg-[#04050f]/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
-    <div id="modalContent" class="bento-card rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#060917]/90">
-        <div class="flex items-center space-x-3">
-          <div class="p-2 bg-violet-500/15 text-cyan-400 rounded-xl border border-violet-500/30">
+  <div id="resultModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+    <div id="modalContent" class="glass-card rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#090b12]">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-emerald-500/15 text-emerald-400 rounded-xl border border-emerald-500/30">
             <i class="fa-solid fa-file-lines text-base"></i>
           </div>
-          <h2 class="text-sm md:text-base font-bold text-white tracking-tight">Hasil Format Pesanan (<span id="modalTabTitle" class="text-cyan-400">ALL GRUP</span>)</h2>
+          <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">
+            Hasil Format Pesanan (<span id="modalTabTitle" class="text-emerald-400">ALL GRUP</span>)
+          </h2>
         </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition">
+        <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
       <div class="p-6 space-y-4 overflow-y-auto">
-        <div class="bg-[#060917]/90 border border-white/10 rounded-2xl p-4 space-y-2.5">
+        <div class="bg-[#06070c] border border-white/10 rounded-2xl p-4 space-y-2.5">
           <div class="flex justify-between items-center text-xs font-semibold text-slate-300">
             <span>Format Standar (A1):</span>
-            <button onclick="copyToClipboard('boxA1', 'toastA1')" class="bg-violet-600/25 hover:bg-violet-600/40 text-cyan-300 border border-cyan-400/35 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
-              <i class="fa-regular fa-copy"></i> Salin <span id="toastA1" class="text-[10px] text-white hidden">✓ Disalin!</span>
+            <button type="button" onclick="copyToClipboard('boxA1', 'toastA1')"
+              class="bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/35 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
+              <i class="fa-regular fa-copy"></i> Salin <span id="toastA1" class="text-[10px] text-white hidden">&#10003; Disalin!</span>
             </button>
           </div>
-          <textarea id="boxA1" rows="7" class="w-full bg-[#0b0d21] border border-white/10 focus:border-cyan-400/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-slate-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
+          <textarea id="boxA1" rows="7" class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl p-4 text-xs sm:text-sm font-mono-code text-slate-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
         </div>
 
-        <div id="wrapperA3" class="hidden bg-[#060917]/90 border border-sky-500/30 rounded-2xl p-4 space-y-2.5">
+        <div id="wrapperA3" class="hidden bg-[#06070c] border border-sky-500/30 rounded-2xl p-4 space-y-2.5">
           <div class="flex justify-between items-center text-xs font-semibold text-sky-400">
             <span>Format WD 50Jt - 99.9Jt:</span>
-            <button onclick="copyToClipboard('boxA3', 'toastA3')" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
-              <i class="fa-regular fa-copy"></i> Salin <span id="toastA3" class="text-[10px] text-sky-200 hidden">✓ Disalin!</span>
+            <button type="button" onclick="copyToClipboard('boxA3', 'toastA3')"
+              class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
+              <i class="fa-regular fa-copy"></i> Salin <span id="toastA3" class="text-[10px] text-sky-200 hidden">&#10003; Disalin!</span>
             </button>
           </div>
-          <textarea id="boxA3" rows="6" class="w-full bg-[#0b0d21] border border-white/10 focus:border-sky-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-sky-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
+          <textarea id="boxA3" rows="6" class="w-full bg-[#0c0e17] border border-white/10 focus:border-sky-500/60 rounded-xl p-4 text-xs sm:text-sm font-mono-code text-sky-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
         </div>
 
-        <div id="wrapperA2" class="hidden bg-[#060917]/90 border border-amber-500/30 rounded-2xl p-4 space-y-2.5">
+        <div id="wrapperA2" class="hidden bg-[#06070c] border border-amber-500/30 rounded-2xl p-4 space-y-2.5">
           <div class="flex justify-between items-center text-xs font-semibold text-amber-400">
             <span>Format WD Di Atas 100Jt (A2):</span>
-            <button onclick="copyToClipboard('boxA2', 'toastA2')" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
-              <i class="fa-regular fa-copy"></i> Salin <span id="toastA2" class="text-[10px] text-amber-200 hidden">✓ Disalin!</span>
+            <button type="button" onclick="copyToClipboard('boxA2', 'toastA2')"
+              class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
+              <i class="fa-regular fa-copy"></i> Salin <span id="toastA2" class="text-[10px] text-amber-200 hidden">&#10003; Disalin!</span>
             </button>
           </div>
-          <textarea id="boxA2" rows="9" class="w-full bg-[#0b0d21] border border-white/10 focus:border-amber-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-amber-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
+          <textarea id="boxA2" rows="9" class="w-full bg-[#0c0e17] border border-white/10 focus:border-amber-500/60 rounded-xl p-4 text-xs sm:text-sm font-mono-code text-amber-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
         </div>
       </div>
 
-      <div class="px-6 py-4 border-t border-white/10 bg-[#060917]/90 flex justify-end">
-        <button onclick="closeModal()" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition">Tutup</button>
+      <div class="px-6 py-4 border-t border-white/10 bg-[#090b12] flex justify-end">
+        <button type="button" onclick="closeModal()" class="px-5 py-2.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition">Tutup</button>
       </div>
     </div>
   </div>
@@ -433,10 +437,9 @@
     });
 
     // =========================================================================
-    // DATABASE 2: CEK NAMA GRUP (34 GRUP LENGKAP: BATCH 1, 2, & 3)
+    // DATABASE 2: CEK NAMA GRUP (34 GRUP LENGKAP)
     // =========================================================================
     const CUSTOM_WEB_GROUPS = {
-      // BATCH 1 (10 Grup)
       "805 GRUB": ["BIG805", "ASTON138", "CUAN805", "HOKI805"],
       "TIGER GRUP TEAM A": ["MATADOR78", "TEMAN69", "TW88", "RAJAXWIN78", "BANTENG128", "RESTU189", "ANDALAN69", "BOLAKAWAN", "QRIS189", "HOLIDAY88", "PESONA77", "SUARA89", "PELUANG77", "SEKAWAN78", "MERAK78", "MORTAL78", "GOZO78"],
       "THATA GRUP": ["FORTUNA189", "HALONA189", "DEMON189", "MIKASA189", "BASTIAN89"],
@@ -447,8 +450,6 @@
       "ARMOR GRUP": ["PASTIBET78", "ARMORBET78", "BARABET78", "MENYALA78", "LINGKARAN78", "TARGET78", "TEMPUR78", "TARING78", "VETERAN78", "ELSA78", "TUTOR78"],
       "BUNGA GRUP": ["MEKAR189", "BOTAK189", "AKAR189", "ARTA189", "FAMILIA88", "MAWAR189", "REGALBET"],
       "TIMSES GRUP": ["BIGSPORTS78", "PUTRAWIN78", "BIGCOR78", "HINATA78", "AKURAT79", "PIALA45", "MAHAR78", "BAMBU189", "STUDIOBET78", "BIGBET78", "MAHKOTA78"],
-
-      // BATCH 2 (13 Grup)
       "JAROT GRUP": ["SULTAN189", "DAPLAY88", "DW77", "RAJAPLAY", "KASTA88", "BAHTERA78", "SABAT88", "SABANA88", "KELAS189", "KUPAS78", "ARONBET88", "ORIN23", "ASOKA189", "TEXAS189", "BETAWIN88", "PECUT189", "OXIBET88", "SAHARA88", "HANTU777", "TAXIBET88", "PRABU99", "DEWI69", "PELANGI189", "JAROT88", "MUTIARA78", "GG189", "MUSTIKA78", "MEDIASLOT78", "IMPOR88", "BASKARA89", "BOLABET189", "KARTEL189", "DOLPIN78", "KIOS55", "KRISTAL115", "AGS9", "ZENTA189"],
       "911 GRUP": ["GOD911", "NAGA911", "PANGERAN911", "UCUP911", "KOBOY911", "GUL911", "KETUA911"],
       "INTERNAL77": ["PARARAJA77", "ZUMA78", "PABLO77", "HANOMAN77", "GACOR189", "ROYAL189", "JOS189", "BANTAI189", "BCL138", "IDESLOT", "JHON77", "PRIMABET78", "RAJAXSLOT", "CARLOS77", "SISKA78", "TAHTA77", "TULUS78", "PADUKA77"],
@@ -462,8 +463,6 @@
       "JURAGAN GRUP": ["JURAGAN4D", "SATSET189", "MANTUL189", "WANGI89"],
       "PURPLE GRUP": ["GAP8", "SINGA189"],
       "SQUAD MAHA GRUP": ["MAHADEWI77", "MAHAGACOR77", "BIGWIN189", "KENZO168", "ACAK77", "TIGER189", "MADARA77", "MAHABET77", "HANA189", "PUB189", "PUSAKA189", "RANDOM77", "SUHU189", "LELE189", "VENOM189", "MONATA189", "CRYPTOBET77", "MAHACUAN77", "NIKA168", "DAGET189", "WIBU189", "VALID77", "WOLES189", "ATLAS189", "MIDAS189"],
-
-      // BATCH 3 (11 Grup - sudah menggunakan nama asli)
       "FIONA GRUP": ["MISTERIBET77", "DINDA77", "YAKUZA77", "LOGAM189", "AZURA77", "YOLANDA77", "DIANA77", "FIONA77", "DELA77", "TANIA77", "BRODI77", "AMOSBET77", "ATM189", "KOIN555", "HARUKA89", "DIVA55", "NABILA77", "TOKEK88"],
       "BANGWAYS GRUP": ["CITRABET77", "DANA189", "KRAMAT77", "REBELBET77", "ANGKER77", "SINAR79", "MAYOR79", "IKAN189", "LEO78", "MEDUSA79", "TITAN79", "SANJAYA78", "KRATOS79", "ULTRAS79", "HORAS79", "RITUAL79", "SAKTI79", "PENDEKAR79", "KARMA79", "BIGBOS79", "MURKA79", "SINAGA79", "ALASKA79", "TUPAY79", "NAVIBET"],
       "PLANET GRUP": ["ANGKASA189", "METEOR189", "URANUS189"],
@@ -507,8 +506,8 @@
       const navGrup = document.getElementById('nav-cekgrup');
       const navNamaGrup = document.getElementById('nav-ceknamagrup');
 
-      const activeClass = "w-full py-3 px-3.5 rounded-2xl font-bold text-xs md:text-sm transition flex items-center gap-3 nav-pill-active text-white shadow-lg";
-      const inactiveClass = "w-full py-3 px-3.5 rounded-2xl font-semibold text-xs md:text-sm transition flex items-center gap-3 text-slate-400 hover:text-white hover:bg-white/5";
+      const activeClass = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 emerald-active text-white";
+      const inactiveClass = "flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5";
 
       pageTx.classList.add('hidden');
       pageGrup.classList.add('hidden');
@@ -543,8 +542,8 @@
       if (!query) {
         suggEl.innerHTML = '';
         cardEl.innerHTML = `
-          <div class="text-zinc-500 text-xs">
-            <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
+          <div class="text-slate-500 text-xs">
+            <i class="fa-solid fa-keyboard text-lg mb-2 block text-slate-600"></i>
             Ketik nama web di atas untuk menampilkan Nama Grupnya
           </div>
         `;
@@ -553,8 +552,8 @@
 
       const matches = ALL_CUSTOM_WEBS.filter(w => w.includes(query)).slice(0, 8);
       suggEl.innerHTML = matches.map(w => `
-        <button onclick="selectCustomWebSuggestion('${w}')" 
-          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-violet-500/25 text-cyan-300 border-cyan-400/50 font-bold' : 'bg-[#141736] hover:bg-[#222756] text-zinc-300 border-indigo-500/25'}">
+        <button type="button" onclick="selectCustomWebSuggestion('${w}')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50 font-bold' : 'bg-[#121522] hover:bg-[#1a1f33] text-slate-300 border-white/10'}">
           ${w}
         </button>
       `).join('');
@@ -568,26 +567,27 @@
 
         cardEl.innerHTML = `
           <div class="space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-cyan-400 text-[11px] font-mono-code">
-              <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> • Total ${members.length} Web di Grup Ini
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono-code">
+              <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> &bull; Total ${members.length} Web di Grup Ini
             </div>
 
-            <div class="text-xl md:text-2xl font-extrabold tracking-wide text-white font-mono-code bg-[#0b0d21] border border-cyan-400/35 py-4 px-4 rounded-2xl shadow-inner select-all">
+            <div class="text-xl sm:text-2xl font-extrabold tracking-wide text-white font-mono-code bg-[#0c0e17] border border-emerald-400/35 py-4 px-4 rounded-2xl select-all">
               ${groupName}
             </div>
 
             <div class="flex items-center justify-center gap-2">
-              <button onclick="copyCustomGrupResult('${safeGroupText}')" class="glow-active text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-violet-900/30">
+              <button type="button" onclick="copyCustomGrupResult('${safeGroupText}')"
+                class="emerald-active text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
                 <i class="fa-regular fa-copy"></i>
                 <span id="copyCustomGrupBtnText">Salin Nama Grup</span>
               </button>
             </div>
 
-            <div class="text-left bg-[#0b0d21]/80 border border-indigo-500/20 rounded-xl p-3.5 mt-2">
-              <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold mb-2">Anggota Web dalam ${groupName}:</div>
+            <div class="text-left bg-[#0c0e17]/80 border border-white/10 rounded-xl p-3.5 mt-2">
+              <div class="text-[10px] text-slate-400 uppercase tracking-wider font-bold mb-2">Anggota Web dalam ${groupName}:</div>
               <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
                 ${members.map(m => `
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono-code border ${m.trim().toUpperCase() === matchedWeb ? 'bg-violet-500/25 text-cyan-300 border-cyan-400/50 font-bold' : 'bg-[#141736] text-zinc-400 border-indigo-500/25'}">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono-code border ${m.trim().toUpperCase() === matchedWeb ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50 font-bold' : 'bg-[#121522] text-slate-400 border-white/10'}">
                     ${m}
                   </span>
                 `).join('')}
@@ -638,7 +638,7 @@
     }
 
     // =========================================================================
-    // LOGIKA JAM WIB & PENENTUAN PIC SHIFT (HALAMAN 2)
+    // LOGIKA JAM WIB, JADWAL SHIFT PIC & PENENTUAN PIC SHIFT (HALAMAN 2)
     // =========================================================================
     function getCurrentWibMinutesAndLabel() {
       const useManual = document.getElementById('useManualTime')?.checked;
@@ -710,8 +710,8 @@
         const label = formatShiftPairLabel(g);
         const isEmpty = label === "Tanpa Nama PIC";
         return `
-          <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between items-center gap-2">
-            <span class="text-cyan-400 font-bold shrink-0">GRUP ${g}</span>
+          <div class="bg-[#0c0e17]/90 border border-white/5 rounded-xl px-3.5 py-2.5 flex justify-between items-center gap-2">
+            <span class="text-emerald-400 font-bold shrink-0">GRUP ${g}</span>
             <span class="${isEmpty ? 'text-slate-500 italic' : 'text-slate-200 text-right truncate'}">${label}</span>
           </div>
         `;
@@ -720,16 +720,16 @@
       editEl.innerHTML = [1, 2, 3, 4, 5].map(g => {
         const cfg = SHIFT_SCHEDULE[g] || { dayPic: "", nightPic: "" };
         return `
-          <div class="bg-white/[0.04] border border-cyan-400/25 rounded-xl p-2.5 space-y-1.5">
+          <div class="bg-[#0c0e17] border border-emerald-500/25 rounded-xl p-2.5 space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="text-cyan-400 font-bold text-[11px]">GRUP ${g}</span>
-              <span class="text-[10px] text-slate-400 font-sans">Pagi/Siang &amp; Malam</span>
+              <span class="text-emerald-400 font-bold text-[11px]">GRUP ${g}</span>
+              <span class="text-[10px] text-slate-400 font-sans">Siang &amp; Malam</span>
             </div>
             <div class="grid grid-cols-2 gap-1.5">
               <input id="shift-day-${g}" type="text" value="${(cfg.dayPic || '').replace(/"/g, '&quot;')}" placeholder="PIC Siang"
-                class="bg-[#050814] border border-white/10 focus:border-cyan-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
+                class="bg-[#06070c] border border-white/10 focus:border-emerald-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
               <input id="shift-night-${g}" type="text" value="${(cfg.nightPic || '').replace(/"/g, '&quot;')}" placeholder="PIC Malam"
-                class="bg-[#050814] border border-white/10 focus:border-cyan-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
+                class="bg-[#06070c] border border-white/10 focus:border-emerald-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
             </div>
           </div>
         `;
@@ -766,7 +766,7 @@
           .order('grup_number', { ascending: true });
 
         if (error) {
-          console.warn("Supabase shift_schedules belum tersedia / RLS:", error.message);
+          console.warn("Supabase shift_schedules belum tersedia:", error.message);
           const badge = document.getElementById('shiftSyncBadge');
           if (badge) {
             badge.textContent = "Lokal / Setup DB";
@@ -788,7 +788,6 @@
           renderShiftScheduleUI();
           handleWebSearch();
           const badge = document.getElementById('shiftSyncBadge');
-          bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
           if (badge) {
             badge.textContent = "Tersimpan di Supabase ✓";
             badge.className = "text-emerald-400 font-semibold";
@@ -822,7 +821,7 @@
       if (btnSave) btnSave.disabled = true;
       if (badge) {
         badge.textContent = "Menyimpan...";
-        badge.className = "text-cyan-300 font-semibold";
+        badge.className = "text-emerald-300 font-semibold";
       }
 
       try {
@@ -888,9 +887,9 @@
       if (!query) {
         suggEl.innerHTML = '';
         cardEl.innerHTML = `
-          <div class="text-zinc-500 text-xs">
-            <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
-            Ketik nama web di atas untuk menampilkan Gruping & PIC bertugas
+          <div class="text-slate-500 text-xs">
+            <i class="fa-solid fa-keyboard text-lg mb-2 block text-slate-600"></i>
+            Ketik nama web di atas untuk menampilkan Gruping &amp; PIC bertugas
           </div>
         `;
         return;
@@ -898,8 +897,8 @@
 
       const matches = ALL_WEBS.filter(w => w.includes(query)).slice(0, 8);
       suggEl.innerHTML = matches.map(w => `
-        <button onclick="selectWebSuggestion('${w}')" 
-          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-violet-500/25 text-cyan-300 border-cyan-400/50 font-bold' : 'bg-[#141736] hover:bg-[#222756] text-zinc-300 border-indigo-500/25'}">
+        <button type="button" onclick="selectWebSuggestion('${w}')"
+          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50 font-bold' : 'bg-[#121522] hover:bg-[#1a1f33] text-slate-300 border-white/10'}">
           ${w}
         </button>
       `).join('');
@@ -914,16 +913,17 @@
 
         cardEl.innerHTML = `
           <div class="space-y-3">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-cyan-400 text-[11px] font-mono-code">
-              <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> • ${isDayShift ? 'Shift Pagi/Siang (08:30-20:30)' : 'Shift Malam (20:31-08:29)'}
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono-code">
+              <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> &bull; ${isDayShift ? 'Shift Pagi/Siang (08:30-20:30)' : 'Shift Malam (20:31-08:29)'}
             </div>
 
-            <div id="finalGrupOutput" class="text-2xl md:text-3xl font-extrabold tracking-wide text-white font-mono-code bg-[#0b0d21] border border-cyan-400/35 py-4 px-4 rounded-2xl shadow-inner select-all">
+            <div id="finalGrupOutput" class="text-xl sm:text-2xl font-extrabold tracking-wide text-white font-mono-code bg-[#0c0e17] border border-emerald-400/35 py-4 px-4 rounded-2xl select-all">
               ${resultText}
             </div>
 
             <div class="flex items-center justify-center gap-2 pt-1">
-              <button onclick="copyGrupResult('${resultText}')" class="glow-active text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-violet-900/30">
+              <button type="button" onclick="copyGrupResult('${resultText}')"
+                class="emerald-active text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2">
                 <i class="fa-regular fa-copy"></i>
                 <span id="copyGrupBtnText">Salin Hasil</span>
               </button>
@@ -973,7 +973,7 @@
     }
 
     // =========================================================================
-    // SUPABASE BACKGROUND SYNC & PARSER TRANSAKSI (ASLI)
+    // SUPABASE BACKGROUND SYNC & PARSER TRANSAKSI
     // =========================================================================
     bgChannel.subscribe((status) => {
       if (status === 'SUBSCRIBED') {
@@ -996,7 +996,7 @@
         const { data: files, error } = await client.storage.from('backgrounds').list('', {
           sortBy: { column: 'created_at', order: 'desc' }
         });
-        
+
         if (!error && files && files.length > 0) {
           const latestFile = files[0];
           const { data: publicURLData } = client.storage.from('backgrounds').getPublicUrl(latestFile.name);
@@ -1067,7 +1067,6 @@
       videoEl.classList.add('hidden');
       localStorage.removeItem('custom_app_bg');
       localStorage.removeItem('custom_app_bg_type');
-      document.getElementById('btnResetBg').classList.add('hidden');
       document.getElementById('bgUploader').value = '';
     }
 
@@ -1089,26 +1088,12 @@
         document.body.style.backgroundPosition = 'center';
         document.body.style.backgroundAttachment = 'fixed';
       }
-      document.getElementById('btnResetBg').classList.remove('hidden');
     }
 
     function loadSavedBackground() {
       const savedBg = localStorage.getItem('custom_app_bg');
       const savedType = localStorage.getItem('custom_app_bg_type') || 'image';
       if (savedBg) applyBackground(savedBg, savedType);
-    }
-
-    function switchTab(tabName) {
-      currentTab = tabName;
-      document.getElementById('currentTabLabel').textContent = tabName;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = "tab-btn w-full py-3 px-4 font-semibold rounded-xl transition text-xs flex items-center justify-between text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/5";
-      });
-      const activeBtn = document.getElementById(`tab-${tabName}`);
-      if (activeBtn) {
-        activeBtn.className = "tab-btn w-full py-3 px-4 font-bold rounded-xl transition text-xs flex items-center justify-between glow-active text-white border border-cyan-300/30 shadow-lg";
-      }
-      showStatus(`Aktif di ${tabName}`, 'info');
     }
 
     function updateCharCount() {
@@ -1132,7 +1117,9 @@
       }
 
       try {
-        const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== "");
+        const lines = rawText.split(/
+?
+/).map(line => line.trim()).filter(line => line !== "");
 
         let web = "-";
         const platIdx = lines.findIndex(l => l.toLowerCase() === "platform");
@@ -1258,7 +1245,7 @@
         }
 
         const providerRegex = /(SV388|Poker Bolt|SBOBET|PG Soft|Evolution Gaming|PokerQ|NetEnt|Lotwin|CMD|Habanero|Cosmo Play|Sexy Casino|BTI|Playtech|Relax Gaming|GamePlay|Spadegaming|SA Gaming|TF Gaming|Playstar|Red Tiger|No Limit City|CQ9 Slot|Big Time Gaming|Jili Gaming|Advant Play|Naga Games|Pragmatic Play|Miki World|568Win|Hacksaw|Evoplay|FastSpin|SABA Sports|5G Gaming|Nex4D|FunTa Gaming|Pragmatic Play POP|CosmoPlay Crash|GGSoft|GA28|King Midas|Tap A Roo|AFB Sports|AFB Gaming)/i;
-        
+
         const chronologicalLines = [...lines].reverse();
         const modalTerakhirPerProvider = {};
         const providerLolos = [];
@@ -1354,21 +1341,21 @@ LINK KEMENANGAN :`;
     function displayFormatResult(data) {
       document.getElementById('modalTabTitle').textContent = currentTab;
       document.getElementById('boxA1').value = data.isiA1 || '-';
-      
+
       const wrapA3 = document.getElementById('wrapperA3');
-      if (data.tampilA3) { 
-        wrapA3.classList.remove('hidden'); 
-        document.getElementById('boxA3').value = data.isiA3; 
-      } else { 
-        wrapA3.classList.add('hidden'); 
+      if (data.tampilA3) {
+        wrapA3.classList.remove('hidden');
+        document.getElementById('boxA3').value = data.isiA3;
+      } else {
+        wrapA3.classList.add('hidden');
       }
 
       const wrapA2 = document.getElementById('wrapperA2');
-      if (data.tampilA2) { 
-        wrapA2.classList.remove('hidden'); 
-        document.getElementById('boxA2').value = data.isiA2; 
-      } else { 
-        wrapA2.classList.add('hidden'); 
+      if (data.tampilA2) {
+        wrapA2.classList.remove('hidden');
+        document.getElementById('boxA2').value = data.isiA2;
+      } else {
+        wrapA2.classList.add('hidden');
       }
     }
 
@@ -1389,7 +1376,7 @@ LINK KEMENANGAN :`;
 
     function copyToClipboard(boxId, toastId) {
       const textToCopy = document.getElementById(boxId).value;
-      
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(textToCopy).then(() => {
           showCopyToast(toastId);
@@ -1419,19 +1406,19 @@ LINK KEMENANGAN :`;
 
     function showCopyToast(toastId) {
       const toast = document.getElementById(toastId);
-      toast.classList.remove('hidden'); 
+      toast.classList.remove('hidden');
       setTimeout(() => {
-        toast.classList.add('hidden'); 
+        toast.classList.add('hidden');
       }, 2000);
     }
 
     function showStatus(msg, type) {
       const box = document.getElementById('statusBox');
-      box.classList.remove('hidden', 'border-cyan-400/35', 'border-rose-500/30', 'border-sky-500/30', 'text-cyan-300', 'text-rose-300', 'text-sky-300');
-      let icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-cyan-400"></i>' : (type === 'error' ? '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>' : '<i class="fa-solid fa-circle-info text-sky-400"></i>');
-      let borderColor = type === 'success' ? 'border-cyan-400/35' : (type === 'error' ? 'border-rose-500/30' : 'border-sky-500/30');
+      box.classList.remove('hidden', 'border-emerald-500/35', 'border-rose-500/30', 'border-sky-500/30', 'text-emerald-300', 'text-rose-300', 'text-sky-300');
+      let icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : (type === 'error' ? '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>' : '<i class="fa-solid fa-circle-info text-sky-400"></i>');
+      let borderColor = type === 'success' ? 'border-emerald-500/35' : (type === 'error' ? 'border-rose-500/30' : 'border-sky-500/30');
       box.classList.add(borderColor);
-      box.innerHTML = `${icon} <span class="text-zinc-200">${msg}</span>`;
+      box.innerHTML = `${icon} <span class="text-slate-200">${msg}</span>`;
     }
   </script>
 </body>
