@@ -124,48 +124,16 @@
         <div class="bento-card rounded-3xl px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">FORMAT CEK TRANSAKSI</h1>
-            <p class="text-xs text-slate-400 mt-0.5">Pilih grup di sebelah kiri, tempel data di sebelah kanan, lalu kirim.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Tempel data transaksi lalu kirim — otomatis mendeteksi WD 50Jt–99.9Jt &amp; ≥100Jt.</p>
           </div>
           <div class="flex items-center gap-2 bg-violet-500/15 border border-violet-400/30 px-3.5 py-2 rounded-2xl">
             <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-            <span class="text-[11px] text-slate-300">Target:</span>
-            <span id="currentTabLabel" class="text-xs font-mono-code font-bold text-cyan-300">GRUPING 1</span>
+            <span id="currentTabLabel" class="text-xs font-mono-code font-bold text-cyan-300">ALL GRUP</span>
           </div>
         </div>
 
-        <!-- Grid 2 Kolom: Pilih Grup (Kiri) + Editor Data (Kanan) -->
-        <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4">
-          <!-- Kolom Kiri: Daftar Gruping Vertikal -->
-          <div class="bento-card rounded-3xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-2.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                <i class="fa-solid fa-users-viewfinder text-violet-400"></i> Pilih Gruping
-              </div>
-              <div class="flex flex-col gap-2">
-                <button onclick="switchTab('GRUPING 1')" id="tab-GRUPING 1" class="tab-btn w-full py-3 px-4 font-bold rounded-xl transition text-xs flex items-center justify-between glow-active text-white border border-cyan-300/30 shadow-lg">
-                  <span>GRUP 1</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </button>
-                <button onclick="switchTab('GRUPING 2')" id="tab-GRUPING 2" class="tab-btn w-full py-3 px-4 font-semibold rounded-xl transition text-xs flex items-center justify-between text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/5">
-                  <span>GRUP 2</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </button>
-                <button onclick="switchTab('GRUPING 3')" id="tab-GRUPING 3" class="tab-btn w-full py-3 px-4 font-semibold rounded-xl transition text-xs flex items-center justify-between text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/5">
-                  <span>GRUP 3</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </button>
-                <button onclick="switchTab('GRUPING 4')" id="tab-GRUPING 4" class="tab-btn w-full py-3 px-4 font-semibold rounded-xl transition text-xs flex items-center justify-between text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/5">
-                  <span>GRUP 4</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </button>
-                <button onclick="switchTab('GRUPING 5')" id="tab-GRUPING 5" class="tab-btn w-full py-3 px-4 font-semibold rounded-xl transition text-xs flex items-center justify-between text-slate-400 hover:text-white bg-white/[0.03] hover:bg-white/[0.08] border border-white/5">
-                  <span>GRUP 5</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="bg-[#060917]/70 border border-white/5 rounded-2xl p-3 text-[11px] text-slate-400 leading-relaxed">
-              <i class="fa-solid fa-bolt text-cyan-400 mr-1"></i> Format otomatis mendeteksi WD <b>50Jt–99.9Jt</b> & <b>≥100Jt</b>.
-            </div>
-          </div>
-
-          <!-- Kolom Kanan: Area Input & Tombol Kirim -->
+        <!-- Panel Tunggal: Area Input & Tombol Kirim -->
+        <div class="grid grid-cols-1 gap-4">
           <div class="bento-card rounded-3xl p-5 md:p-6 flex flex-col gap-4">
             <div class="flex items-center justify-between gap-2">
               <label for="inputText" class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
@@ -320,7 +288,7 @@
           <div class="p-2 bg-violet-500/15 text-cyan-400 rounded-xl border border-violet-500/30">
             <i class="fa-solid fa-file-lines text-base"></i>
           </div>
-          <h2 class="text-sm md:text-base font-bold text-white tracking-tight">Hasil Format Pesanan (<span id="modalTabTitle" class="text-cyan-400">GRUPING 1</span>)</h2>
+          <h2 class="text-sm md:text-base font-bold text-white tracking-tight">Hasil Format Pesanan (<span id="modalTabTitle" class="text-cyan-400">ALL GRUP</span>)</h2>
         </div>
         <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -372,7 +340,7 @@
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
 
-    let currentTab = 'GRUPING 1';
+    let currentTab = 'ALL GRUP';
 
     // =========================================================================
     // DATABASE 1: MAPPING WEB KE GRUP 1 - 5 (SHIFT WIB)
