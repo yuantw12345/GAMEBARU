@@ -65,15 +65,19 @@
 
   <div class="max-w-2xl w-full space-y-4 z-10 py-8">
 
-    <!-- MENU NAVIGASI HALAMAN UTAMA -->
-    <div class="grid grid-cols-2 gap-2 p-1.5 bg-zinc-950/85 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-lg">
-      <button onclick="switchMainPage('transaksi')" id="nav-transaksi" class="py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20">
+    <!-- MENU NAVIGASI HALAMAN UTAMA (3 HALAMAN) -->
+    <div class="grid grid-cols-3 gap-2 p-1.5 bg-zinc-950/85 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-lg">
+      <button onclick="switchMainPage('transaksi')" id="nav-transaksi" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20">
         <i class="fa-solid fa-file-invoice-dollar"></i>
         <span>Format Transaksi</span>
       </button>
-      <button onclick="switchMainPage('cekgrup')" id="nav-cekgrup" class="py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
+      <button onclick="switchMainPage('cekgrup')" id="nav-cekgrup" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
         <i class="fa-solid fa-magnifying-glass-location"></i>
         <span>Cek Grup & Web</span>
+      </button>
+      <button onclick="switchMainPage('ceknamagrup')" id="nav-ceknamagrup" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Cek Nama Grup</span>
       </button>
     </div>
 
@@ -153,7 +157,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- HALAMAN 2: CEK GRUP & WEB                                 -->
+    <!-- HALAMAN 2: CEK GRUP & WEB (SHIFT WIB)                     -->
     <!-- ========================================================= -->
     <div id="page-cekgrup" class="hidden bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
       
@@ -211,7 +215,7 @@
         </div>
       </div>
 
-      <!-- Opsi Simulasi Jam Manual (Opsional jika ingin cek jadwal jam tertentu) -->
+      <!-- Opsi Simulasi Jam Manual -->
       <div class="mt-5 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
         <label class="flex items-center gap-2 cursor-pointer select-none">
           <input type="checkbox" id="useManualTime" onchange="toggleManualTime()" class="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0">
@@ -232,6 +236,66 @@
           <div>• <span class="text-emerald-400 font-bold">GRUP 3:</span> BANG ARI / NIDA</div>
           <div>• <span class="text-emerald-400 font-bold">GRUP 4:</span> WAHYU / GILANG</div>
           <div class="sm:col-span-2">• <span class="text-emerald-400 font-bold">GRUP 5:</span> Tanpa Nama (Hanya GRUPING 5)</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 3: CEK NAMA GRUP (33 GRUPINGAN)                   -->
+    <!-- ========================================================= -->
+    <div id="page-ceknamagrup" class="hidden bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
+      
+      <!-- Header Cek Nama Grup -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-5 mb-6">
+        <div class="flex items-center space-x-3.5">
+          <div class="p-2.5 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 shadow-inner flex items-center justify-center w-12 h-12">
+            <i class="fa-solid fa-layer-group text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-lg md:text-xl font-bold tracking-tight text-white">CEK NAMA GRUP WEB</h1>
+            <p class="text-xs text-zinc-400 mt-0.5">Masukkan nama web untuk melihat nama grupnya</p>
+          </div>
+        </div>
+
+        <div class="bg-black border border-zinc-800 px-3.5 py-2 rounded-xl text-right">
+          <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Total Database</div>
+          <div class="text-xs md:text-sm font-mono-code font-bold text-emerald-400"><span id="totalCustomGroups">33</span> GRUP</div>
+        </div>
+      </div>
+
+      <!-- Input Cari Nama Web -->
+      <div class="space-y-3 mb-6">
+        <div class="flex justify-between items-center text-xs text-zinc-300">
+          <label for="customWebSearchInput" class="font-semibold tracking-wide">Masukkan Nama Web:</label>
+          <div class="flex items-center gap-2">
+            <button onclick="pasteCustomWebSearch()" class="text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1.5 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+              <i class="fa-regular fa-clipboard"></i> Paste
+            </button>
+            <button onclick="clearCustomWebSearch()" class="text-zinc-400 hover:text-white transition flex items-center gap-1 font-semibold bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800">
+              <i class="fa-solid fa-xmark"></i> Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-zinc-500">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <input type="text" id="customWebSearchInput" oninput="handleCustomWebSearch()" autocomplete="off"
+            class="w-full bg-black border border-zinc-800 focus:border-emerald-500/80 text-white placeholder-zinc-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
+            placeholder="Ketik nama web, contoh: BIG805, SULTAN189...">
+        </div>
+
+        <!-- Saran / Autocomplete Cepat -->
+        <div id="customWebSuggestions" class="flex flex-wrap gap-1.5 pt-1"></div>
+      </div>
+
+      <!-- KARTU HASIL CEK NAMA GRUP -->
+      <div id="customGrupResultCard" class="bg-black border border-zinc-800 rounded-2xl p-6 text-center space-y-3 shadow-inner transition-all">
+        <div class="text-zinc-500 text-xs">
+          <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
+          Ketik nama web di atas untuk menampilkan Nama Grupnya
         </div>
       </div>
 
@@ -309,7 +373,7 @@
     let currentTab = 'GRUPING 1';
 
     // =========================================================================
-    // DATABASE MAPPING WEB KE GRUP 1 - 5
+    // DATABASE 1: MAPPING WEB KE GRUP 1 - 5 (SHIFT WIB)
     // =========================================================================
     const WEB_GROUPS = {
       1: [
@@ -374,7 +438,6 @@
       ]
     };
 
-    // Buat lookup map cepat (UPPERCASE -> nomor grup)
     const WEB_TO_GROUP_MAP = {};
     const ALL_WEBS = [];
     Object.entries(WEB_GROUPS).forEach(([grupNum, webs]) => {
@@ -385,41 +448,211 @@
       });
     });
 
+    // =========================================================================
+    // DATABASE 2: CEK NAMA GRUP (33 GRUP DARI BATCH 1, 2, & 3)
+    // =========================================================================
+    const CUSTOM_WEB_GROUPS = {
+      // BATCH 1 (10 Grup)
+      "805 GRUB": ["BIG805", "ASTON138", "CUAN805", "HOKI805"],
+      "TIGER GRUP TEAM A": ["MATADOR78", "TEMAN69", "TW88", "RAJAXWIN78", "BANTENG128", "RESTU189", "ANDALAN69", "BOLAKAWAN", "QRIS189", "HOLIDAY88", "PESONA77", "SUARA89", "PELUANG77", "SEKAWAN78", "MERAK78", "MORTAL78", "GOZO78"],
+      "THATA GRUP": ["FORTUNA189", "HALONA189", "DEMON189", "MIKASA189", "BASTIAN89"],
+      "BLESS GRUP": ["SAKURA189", "KURAMA189", "SAMBORA77", "AKATSUKI189", "LAURA77", "KUDA189", "ANAKRAJA77", "KONOHA189"],
+      "DINA GRUP": ["HBO9", "GEN189", "KAISAR189", "RATU555", "BORNEO189", "GUNDALA189", "ANAKDINA88", "PREMAN189", "TABRAK189", "SALJU189", "VIBE189", "GASPOL189", "KAPTEN189", "DINA189", "CINTA78", "RAJA189", "BISNIS189", "TEKNO189", "TINJU189", "JENDRAL189", "JAVA189", "BINTANG189", "TARUNG189", "ARWANA189", "MOMO189", "LETNAN189", "TENYOM189", "BYON189", "AMEL189"],
+      "X-MAN GRUP": ["WWB9", "RAJAALAM89", "REMI189", "SOBAT189", "VEGETA9", "KACA189", "ALAMBET", "PINALTI45", "ZAN89", "KASTIL89", "LENTERA189"],
+      "ANGEL GRUP": ["ANAKBOS88", "KIARA88", "SELENA88", "KALISTA88", "PANGLIMA88", "BOSDEAL88"],
+      "ARMOR GRUP": ["PASTIBET78", "ARMORBET78", "BARABET78", "MENYALA78", "LINGKARAN78", "TARGET78", "TEMPUR78", "TARING78", "VETERAN78", "ELSA78", "TUTOR78"],
+      "BUNGA GRUP": ["MEKAR189", "BOTAK189", "AKAR189", "ARTA189", "FAMILIA88", "MAWAR189", "REGALBET"],
+      "TIMSES GRUP": ["BIGSPORTS78", "PUTRAWIN78", "BIGCOR78", "HINATA78", "AKURAT79", "PIALA45", "MAHAR78", "BAMBU189", "STUDIOBET78", "BIGBET78", "MAHKOTA78"],
+
+      // BATCH 2 (13 Grup)
+      "JAROT GRUP": ["SULTAN189", "DAPLAY88", "DW77", "RAJAPLAY", "KASTA88", "BAHTERA78", "SABAT88", "SABANA88", "KELAS189", "KUPAS78", "ARONBET88", "ORIN23", "ASOKA189", "TEXAS189", "BETAWIN88", "PECUT189", "OXIBET88", "SAHARA88", "HANTU777", "TAXIBET88", "PRABU99", "DEWI69", "PELANGI189", "JAROT88", "MUTIARA78", "GG189", "MUSTIKA78", "MEDIASLOT78", "IMPOR88", "BASKARA89", "BOLABET189", "KARTEL189", "DOLPIN78", "KIOS55", "KRISTAL115", "AGS9", "ZENTA189"],
+      "911 GRUP": ["GOD911", "NAGA911", "PANGERAN911", "UCUP911", "KOBOY911", "GUL911", "KETUA911"],
+      "INTERNAL77": ["PARARAJA77", "ZUMA78", "PABLO77", "HANOMAN77", "GACOR189", "ROYAL189", "JOS189", "BANTAI189", "BCL138", "IDESLOT", "JHON77", "PRIMABET78", "RAJAXSLOT", "CARLOS77", "SISKA78", "TAHTA77", "TULUS78", "PADUKA77"],
+      "X GRUP": ["ARJUNA189", "INDOXSLOT", "CUMI189", "MEGAXWIN", "NEMO189", "DORY189"],
+      "TEMO GRUP": ["BUNGA189", "MELATI189", "TULIP189", "HARUM189", "TERATAI189", "MBAH189", "BIDURI189", "DAHLIA19", "KENANGA19"],
+      "NIU GRUP": ["RAJAVEGAS", "MEDIABOLA78", "RATUVEGAS", "SATEBET", "KASLOY"],
+      "PASIFIK GRUP": ["APG9", "FLORA77", "KADITA77", "SELIR77", "FAUNA189"],
+      "KINGDOM GRUP": ["ISTANA189", "BAGINDA189", "MASBRO97", "GLORY97", "ROMA99", "GWEN189", "MVP97"],
+      "HANTAM GRUP": ["HANTAM88", "LION8", "PATRIOT77", "KONG77", "GURITA77"],
+      "GULTOM GRUP": ["NILAM189", "ROSTER77", "JALANG189"],
+      "JURAGAN GRUP": ["JURAGAN4D", "SATSET189", "MANTUL189", "WANGI89"],
+      "PURPLE GRUP": ["GAP8", "SINGA189"],
+      "SQUAD MAHA GRUP": ["MAHADEWI77", "MAHAGACOR77", "BIGWIN189", "KENZO168", "ACAK77", "TIGER189", "MADARA77", "MAHABET77", "HANA189", "PUB189", "PUSAKA189", "RANDOM77", "SUHU189", "LELE189", "VENOM189", "MONATA189", "CRYPTOBET77", "MAHACUAN77", "NIKA168", "DAGET189", "WIBU189", "VALID77", "WOLES189", "ATLAS189", "MIDAS189"],
+
+      // BATCH 3 (10 Grup - silakan ganti nama key di sebelah kiri sesuai nama grup aslinya)
+      "GRUP BELUM DINAMAI 1 (MISTERIBET77)": ["MISTERIBET77", "DINDA77", "YAKUZA77", "LOGAM189", "AZURA77", "YOLANDA77", "DIANA77", "FIONA77", "DELA77", "TANIA77", "BRODI77", "AMOSBET77", "ATM189", "KOIN555", "HARUKA89", "DIVA55", "NABILA77", "TOKEK88"],
+      "GRUP BELUM DINAMAI 2 (CITRABET77)": ["CITRABET77", "DANA189", "KRAMAT77", "REBELBET77", "ANGKER77", "SINAR79", "MAYOR79", "IKAN189", "LEO78", "MEDUSA79", "TITAN79", "SANJAYA78", "KRATOS79", "ULTRAS79", "HORAS79", "RITUAL79", "SAKTI79", "PENDEKAR79", "KARMA79", "BIGBOS79", "MURKA79", "SINAGA79", "ALASKA79", "TUPAY79", "NAVIBET"],
+      "GRUP BELUM DINAMAI 3 (ANGKASA189)": ["ANGKASA189", "METEOR189", "URANUS189"],
+      "GRUP BELUM DINAMAI 4 (KRATONBET)": ["KRATONBET", "RADEN99", "ADSPORTS", "SPARTAN95", "FORTUNASPORTS", "PRABUSPORTS", "ARIES95", "VIRGO95", "SCORPIO99"],
+      "GRUP BELUM DINAMAI 5 (VILABET78)": ["VILABET78", "VIVAMASTER78", "BANDIT78", "BARGES78", "TEBAS125", "CAKAR125"],
+      "GRUP BELUM DINAMAI 6 (REPUBLIK365)": ["REPUBLIK365", "BETTOR365", "JAGO189", "JUARA189", "KEY365", "KOTA189", "MATA365", "BARBAR365", "TIKET365", "VIRAL365", "TAKERU365", "ARMADA365", "PARADEWA89", "ASIACASINO89", "MARATON89", "AGENDADU", "ABILAWA99", "DOYOK365"],
+      "GRUP BELUM DINAMAI 7 (KAGURA189)": ["KAGURA189", "MAFIABOLA77", "DUDUNG78", "MAFIAJUDI77", "BOGEM10", "ASGAR78", "MAFIA78", "TEPE78", "MICU189", "SEPUH78"],
+      "GRUP BELUM DINAMAI 8 (GOLDEN189)": ["GOLDEN189"],
+      "GRUP BELUM DINAMAI 9 (M303)": ["M303", "OVERBOLA", "PRINCEBET88", "REX88", "SPIN189", "TEMBUS78", "EDM88", "RJM88", "BOB69", "HAU88", "JDM88", "JVS88", "BABA189", "PURI189"],
+      "GRUP BELUM DINAMAI 10 (MAHESA189)": ["MAHESA189", "SAMBA189", "PASIEN77", "KOALA89", "GEBI189", "MULIA189", "GARASI189", "WAK69", "TAKA89", "BAE69", "NOZA78", "ARIMBI89", "SATRIA78", "SERASI189", "SRIKANDI189", "GANESA189", "GEMBUL189", "WAKANDA189", "BRAGA89", "CANDU189", "DOSIS77", "ALPA189"]
+    };
+
+    const CUSTOM_WEB_TO_GROUP = {};
+    const ALL_CUSTOM_WEBS = [];
+    Object.entries(CUSTOM_WEB_GROUPS).forEach(([groupName, webs]) => {
+      webs.forEach(w => {
+        const clean = w.trim().toUpperCase();
+        CUSTOM_WEB_TO_GROUP[clean] = groupName;
+        ALL_CUSTOM_WEBS.push(clean);
+      });
+    });
+
     document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('inputText').addEventListener('input', updateCharCount);
+      document.getElementById('totalCustomGroups').textContent = Object.keys(CUSTOM_WEB_GROUPS).length;
       loadSavedBackground();
       fetchLatestBackgroundFromStorage();
       startWibClock();
     });
 
     // =========================================================================
-    // NAVIGASI HALAMAN (FORMAT TRANSAKSI <-> CEK GRUP & WEB)
+    // NAVIGASI 3 HALAMAN
     // =========================================================================
     function switchMainPage(page) {
       const pageTx = document.getElementById('page-transaksi');
       const pageGrup = document.getElementById('page-cekgrup');
+      const pageNamaGrup = document.getElementById('page-ceknamagrup');
       const navTx = document.getElementById('nav-transaksi');
       const navGrup = document.getElementById('nav-cekgrup');
+      const navNamaGrup = document.getElementById('nav-ceknamagrup');
 
-      const activeClass = "py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20";
-      const inactiveClass = "py-3 px-4 rounded-xl font-bold text-xs md:text-sm transition flex items-center justify-center gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900";
+      const activeClass = "py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20";
+      const inactiveClass = "py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900";
+
+      pageTx.classList.add('hidden');
+      pageGrup.classList.add('hidden');
+      pageNamaGrup.classList.add('hidden');
+      navTx.className = inactiveClass;
+      navGrup.className = inactiveClass;
+      navNamaGrup.className = inactiveClass;
 
       if (page === 'transaksi') {
         pageTx.classList.remove('hidden');
-        pageGrup.classList.add('hidden');
         navTx.className = activeClass;
-        navGrup.className = inactiveClass;
-      } else {
-        pageTx.classList.add('hidden');
+      } else if (page === 'cekgrup') {
         pageGrup.classList.remove('hidden');
         navGrup.className = activeClass;
-        navTx.className = inactiveClass;
         document.getElementById('webSearchInput').focus();
+      } else {
+        pageNamaGrup.classList.remove('hidden');
+        navNamaGrup.className = activeClass;
+        document.getElementById('customWebSearchInput').focus();
       }
     }
 
     // =========================================================================
-    // LOGIKA JAM WIB & PENENTUAN PIC SHIFT
+    // LOGIKA HALAMAN 3: CEK NAMA GRUP
+    // =========================================================================
+    function handleCustomWebSearch() {
+      const inputEl = document.getElementById('customWebSearchInput');
+      const query = inputEl.value.trim().toUpperCase();
+      const cardEl = document.getElementById('customGrupResultCard');
+      const suggEl = document.getElementById('customWebSuggestions');
+
+      if (!query) {
+        suggEl.innerHTML = '';
+        cardEl.innerHTML = `
+          <div class="text-zinc-500 text-xs">
+            <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
+            Ketik nama web di atas untuk menampilkan Nama Grupnya
+          </div>
+        `;
+        return;
+      }
+
+      const matches = ALL_CUSTOM_WEBS.filter(w => w.includes(query)).slice(0, 8);
+      suggEl.innerHTML = matches.map(w => `
+        <button onclick="selectCustomWebSuggestion('${w}')" 
+          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800'}">
+          ${w}
+        </button>
+      `).join('');
+
+      let matchedWeb = CUSTOM_WEB_TO_GROUP[query] ? query : (matches.length === 1 ? matches[0] : null);
+
+      if (matchedWeb) {
+        const groupName = CUSTOM_WEB_TO_GROUP[matchedWeb];
+        const members = CUSTOM_WEB_GROUPS[groupName] || [];
+        const safeGroupText = groupName.replace(/'/g, "\\'");
+
+        cardEl.innerHTML = `
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-mono-code">
+              <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> • Total ${members.length} Web di Grup Ini
+            </div>
+
+            <div class="text-xl md:text-2xl font-extrabold tracking-wide text-white font-mono-code bg-zinc-950 border border-emerald-500/30 py-4 px-4 rounded-2xl shadow-inner select-all">
+              ${groupName}
+            </div>
+
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="copyCustomGrupResult('${safeGroupText}')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+                <i class="fa-regular fa-copy"></i>
+                <span id="copyCustomGrupBtnText">Salin Nama Grup</span>
+              </button>
+            </div>
+
+            <div class="text-left bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-3.5 mt-2">
+              <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold mb-2">Anggota Web dalam ${groupName}:</div>
+              <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
+                ${members.map(m => `
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono-code border ${m.trim().toUpperCase() === matchedWeb ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold' : 'bg-zinc-900 text-zinc-400 border-zinc-800'}">
+                    ${m}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        cardEl.innerHTML = `
+          <div class="text-amber-400/90 text-xs space-y-1">
+            <i class="fa-solid fa-circle-question text-lg mb-1 block"></i>
+            <div>Web <strong>"${query}"</strong> belum cocok persis. ${matches.length > 0 ? 'Pilih salah satu saran di atas.' : 'Periksa kembali ejaan nama web.'}</div>
+          </div>
+        `;
+      }
+    }
+
+    function selectCustomWebSuggestion(webName) {
+      document.getElementById('customWebSearchInput').value = webName;
+      handleCustomWebSearch();
+    }
+
+    async function pasteCustomWebSearch() {
+      try {
+        const text = await navigator.clipboard.readText();
+        document.getElementById('customWebSearchInput').value = text.trim();
+        handleCustomWebSearch();
+      } catch (err) {
+        alert('Gagal membaca clipboard.');
+      }
+    }
+
+    function clearCustomWebSearch() {
+      const input = document.getElementById('customWebSearchInput');
+      input.value = '';
+      handleCustomWebSearch();
+      input.focus();
+    }
+
+    function copyCustomGrupResult(text) {
+      const btnText = document.getElementById('copyCustomGrupBtnText');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          btnText.textContent = '✓ Tersalin!';
+          setTimeout(() => btnText.textContent = 'Salin Nama Grup', 1800);
+        });
+      }
+    }
+
+    // =========================================================================
+    // LOGIKA JAM WIB & PENENTUAN PIC SHIFT (HALAMAN 2)
     // =========================================================================
     function getCurrentWibMinutesAndLabel() {
       const useManual = document.getElementById('useManualTime')?.checked;
@@ -432,7 +665,6 @@
         };
       }
 
-      // Hitung Waktu WIB (UTC+7) secara akurat di zona waktu mana pun
       const now = new Date();
       const utcMs = now.getTime() + (now.getTimezoneOffset() * 60000);
       const wibDate = new Date(utcMs + (7 * 3600000));
@@ -464,7 +696,6 @@
     }
 
     function getShiftOutputText(grupNum, totalMinutes) {
-      // Jam 08:30 (510 menit) sampai 20:30 (1230 menit)
       const isDayShift = totalMinutes >= (8 * 60 + 30) && totalMinutes <= (20 * 60 + 30);
 
       switch (grupNum) {
@@ -500,7 +731,6 @@
         return;
       }
 
-      // Filter saran web yang mengandung kata kunci
       const matches = ALL_WEBS.filter(w => w.includes(query)).slice(0, 8);
       suggEl.innerHTML = matches.map(w => `
         <button onclick="selectWebSuggestion('${w}')" 
@@ -509,12 +739,11 @@
         </button>
       `).join('');
 
-      // Cek kecocokan persis, atau jika hanya 1 hasil yang cocok
       let matchedWeb = WEB_TO_GROUP_MAP[query] ? query : (matches.length === 1 ? matches[0] : null);
 
       if (matchedWeb) {
         const grupNum = WEB_TO_GROUP_MAP[matchedWeb];
-        const { totalMinutes, timeLabel } = getCurrentWibMinutesAndLabel();
+        const { totalMinutes } = getCurrentWibMinutesAndLabel();
         const isDayShift = totalMinutes >= (8 * 60 + 30) && totalMinutes <= (20 * 60 + 30);
         const resultText = getShiftOutputText(grupNum, totalMinutes);
 
