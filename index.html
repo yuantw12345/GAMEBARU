@@ -19,6 +19,9 @@
   <style>
     body { 
       font-family: 'Plus Jakarta Sans', sans-serif; 
+      background: radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.16), transparent 40%),
+                  radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.14), transparent 40%),
+                  #060714;
     }
     .font-mono-code {
       font-family: 'JetBrains Mono', monospace;
@@ -31,6 +34,21 @@
       min-height: 100%;
       object-fit: cover;
       z-index: -10;
+    }
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(16, 18, 38, 0.82), rgba(9, 11, 24, 0.90));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .glow-active {
+      background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 48%, #06b6d4 100%);
+      box-shadow: 0 4px 22px rgba(124, 58, 237, 0.45), 0 0 12px rgba(6, 182, 212, 0.3);
+    }
+    .glow-active:hover {
+      background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 48%, #22d3ee 100%);
+      box-shadow: 0 6px 28px rgba(139, 92, 246, 0.6), 0 0 16px rgba(34, 211, 238, 0.45);
     }
     @keyframes modalShow {
       from { opacity: 0; transform: scale(0.96) translateY(12px); }
@@ -45,18 +63,18 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(10, 10, 10, 0.8);
+      background: rgba(10, 12, 26, 0.85);
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(52, 211, 153, 0.3);
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.6), rgba(6, 182, 212, 0.6));
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(52, 211, 153, 0.6);
+      background: linear-gradient(180deg, rgba(167, 139, 250, 0.85), rgba(34, 211, 238, 0.85));
     }
   </style>
 </head>
-<body class="bg-black text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 relative overflow-x-hidden">
+<body class="bg-[#060714] text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 relative overflow-x-hidden">
 
   <!-- ELEMEN VIDEO BACKGROUND -->
   <video id="bgVideo" autoplay muted loop playsinline class="hidden">
@@ -66,16 +84,16 @@
   <div class="max-w-2xl w-full space-y-4 z-10 py-8">
 
     <!-- MENU NAVIGASI HALAMAN UTAMA (3 HALAMAN) -->
-    <div class="grid grid-cols-3 gap-2 p-1.5 bg-zinc-950/85 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-lg">
-      <button onclick="switchMainPage('transaksi')" id="nav-transaksi" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20">
+    <div class="grid grid-cols-3 gap-2 p-1.5 glass-panel rounded-2xl">
+      <button onclick="switchMainPage('transaksi')" id="nav-transaksi" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 glow-active text-white">
         <i class="fa-solid fa-file-invoice-dollar"></i>
         <span>Format Transaksi</span>
       </button>
-      <button onclick="switchMainPage('cekgrup')" id="nav-cekgrup" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
+      <button onclick="switchMainPage('cekgrup')" id="nav-cekgrup" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-[#141736]">
         <i class="fa-solid fa-magnifying-glass-location"></i>
         <span>Cek Grup & Web</span>
       </button>
-      <button onclick="switchMainPage('ceknamagrup')" id="nav-ceknamagrup" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900">
+      <button onclick="switchMainPage('ceknamagrup')" id="nav-ceknamagrup" class="py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-[#141736]">
         <i class="fa-solid fa-layer-group"></i>
         <span>Cek Nama Grup</span>
       </button>
@@ -84,24 +102,24 @@
     <!-- ========================================================= -->
     <!-- HALAMAN 1: FORMAT TRANSAKSI                               -->
     <!-- ========================================================= -->
-    <div id="page-transaksi" class="bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
+    <div id="page-transaksi" class="glass-panel rounded-3xl p-6 md:p-8 transition-all">
       
       <!-- Header & Fitur Ganti Background -->
-      <div class="flex items-center justify-between border-b border-zinc-800 pb-5 mb-6">
+      <div class="flex items-center justify-between border-b border-indigo-500/25 pb-5 mb-6">
         <div class="flex items-center space-x-3.5">
-          <div class="p-2.5 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 shadow-inner flex items-center justify-center w-12 h-12">
+          <div class="p-2.5 bg-gradient-to-br from-violet-500/25 to-cyan-500/15 text-cyan-400 rounded-2xl border border-violet-500/30 shadow-inner flex items-center justify-center w-12 h-12">
             <img src="https://i.postimg.cc/PJm0RN95/X-removebg-preview.png" alt="Logo" class="w-7 h-7 object-contain">
           </div>
           <div>
             <h1 class="text-lg md:text-xl font-bold tracking-tight text-white">FORMAT CEK TRANSAKSI</h1>
-            <p class="text-xs text-zinc-400 mt-0.5">Target Proses: <span id="currentTabLabel" class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-md font-mono-code font-bold">GRUPING 1</span></p>
+            <p class="text-xs text-zinc-400 mt-0.5">Target Proses: <span id="currentTabLabel" class="bg-violet-500/15 text-cyan-400 border border-violet-500/30 px-2 py-0.5 rounded-md font-mono-code font-bold">GRUPING 1</span></p>
           </div>
         </div>
 
         <!-- OPSI AKSI HEADER -->
         <div class="flex items-center space-x-2">
-          <label class="cursor-pointer bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition border border-zinc-800 shadow-sm" title="Upload & Sync Video/BG ke Semua Perangkat">
-            <i class="fa-solid fa-cloud-arrow-up text-emerald-400"></i>
+          <label class="cursor-pointer bg-[#141736] hover:bg-[#222756] text-zinc-300 hover:text-white px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition border border-indigo-500/25 shadow-sm" title="Upload & Sync Video/BG ke Semua Perangkat">
+            <i class="fa-solid fa-cloud-arrow-up text-cyan-400"></i>
             <span class="hidden sm:inline">Background</span>
             <input type="file" id="bgUploader" accept="video/mp4,image/*" class="hidden" onchange="uploadAndSyncBackground(event)">
           </label>
@@ -115,12 +133,12 @@
       <!-- TAB NAVIGASI GRUPING 1 - 5 -->
       <div class="mb-6">
         <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2.5">Pilih Gruping:</label>
-        <div class="grid grid-cols-5 gap-2 p-1.5 bg-black border border-zinc-800 rounded-2xl shadow-inner">
-          <button onclick="switchTab('GRUPING 1')" id="tab-GRUPING 1" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20">GRUP 1</button>
-          <button onclick="switchTab('GRUPING 2')" id="tab-GRUPING 2" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-zinc-900">GRUP 2</button>
-          <button onclick="switchTab('GRUPING 3')" id="tab-GRUPING 3" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-zinc-900">GRUP 3</button>
-          <button onclick="switchTab('GRUPING 4')" id="tab-GRUPING 4" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-zinc-900">GRUP 4</button>
-          <button onclick="switchTab('GRUPING 5')" id="tab-GRUPING 5" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-zinc-900">GRUP 5</button>
+        <div class="grid grid-cols-5 gap-2 p-1.5 bg-[#080a1a]/90 border border-indigo-500/25 rounded-2xl shadow-inner">
+          <button onclick="switchTab('GRUPING 1')" id="tab-GRUPING 1" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs glow-active text-white">GRUP 1</button>
+          <button onclick="switchTab('GRUPING 2')" id="tab-GRUPING 2" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-[#141736]">GRUP 2</button>
+          <button onclick="switchTab('GRUPING 3')" id="tab-GRUPING 3" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-[#141736]">GRUP 3</button>
+          <button onclick="switchTab('GRUPING 4')" id="tab-GRUPING 4" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-[#141736]">GRUP 4</button>
+          <button onclick="switchTab('GRUPING 5')" id="tab-GRUPING 5" class="tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-[#141736]">GRUP 5</button>
         </div>
       </div>
 
@@ -129,14 +147,14 @@
         <div class="flex justify-between items-center text-xs text-zinc-300">
           <label for="inputText" class="font-semibold tracking-wide">Tempel Data Transaksi:</label>
           <div>
-            <button onclick="pasteFromClipboard()" class="text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1.5 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+            <button onclick="pasteFromClipboard()" class="text-cyan-400 hover:text-cyan-300 transition flex items-center gap-1.5 font-bold bg-violet-500/15 px-2.5 py-1 rounded-lg border border-violet-500/30">
               <i class="fa-regular fa-clipboard"></i> Paste Teks
             </button>
           </div>
         </div>
 
         <div class="relative">
-          <textarea id="inputText" rows="5" class="w-full bg-black border border-zinc-800 focus:border-emerald-500/80 text-zinc-100 placeholder-zinc-600 rounded-2xl p-4 focus:outline-none transition resize-none text-sm leading-relaxed shadow-inner" placeholder="Tempel atau paste data transaksi di sini..."></textarea>
+          <textarea id="inputText" rows="5" class="w-full bg-[#080a1a]/90 border border-indigo-500/25 focus:border-cyan-400/80 text-zinc-100 placeholder-zinc-600 rounded-2xl p-4 focus:outline-none transition resize-none text-sm leading-relaxed shadow-inner" placeholder="Tempel atau paste data transaksi di sini..."></textarea>
           <div class="absolute bottom-3 right-4 text-[11px] text-zinc-500 pointer-events-none font-mono-code">
             <span id="charCount">0</span> kar
           </div>
@@ -144,12 +162,12 @@
       </div>
 
       <!-- Status Alert -->
-      <div id="statusBox" class="hidden mb-5 p-3.5 rounded-2xl text-xs flex items-center gap-2.5 font-medium border bg-black shadow-lg"></div>
+      <div id="statusBox" class="hidden mb-5 p-3.5 rounded-2xl text-xs flex items-center gap-2.5 font-medium border bg-[#080a1a]/90 shadow-lg"></div>
 
       <!-- ACTION BUTTON -->
       <div>
-        <button id="sendBtn" onclick="processAndShowResult()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 active:scale-[0.98] text-white font-semibold py-4 px-6 rounded-2xl transition-all shadow-lg shadow-emerald-900/30 flex items-center justify-center space-x-2 text-sm tracking-wide">
-          <i class="fa-solid fa-paper-plane text-emerald-200 text-base"></i>
+        <button id="sendBtn" onclick="processAndShowResult()" class="w-full glow-active active:scale-[0.98] text-white font-semibold py-4 px-6 rounded-2xl transition-all shadow-lg shadow-violet-900/40 flex items-center justify-center space-x-2 text-sm tracking-wide">
+          <i class="fa-solid fa-paper-plane text-violet-100 text-base"></i>
           <span id="btnText">Kirim Transaksi</span>
         </button>
       </div>
@@ -159,12 +177,12 @@
     <!-- ========================================================= -->
     <!-- HALAMAN 2: CEK GRUP & WEB (SHIFT WIB)                     -->
     <!-- ========================================================= -->
-    <div id="page-cekgrup" class="hidden bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
+    <div id="page-cekgrup" class="hidden glass-panel rounded-3xl p-6 md:p-8 transition-all">
       
       <!-- Header Cek Grup -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-5 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-500/25 pb-5 mb-6">
         <div class="flex items-center space-x-3.5">
-          <div class="p-2.5 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 shadow-inner flex items-center justify-center w-12 h-12">
+          <div class="p-2.5 bg-gradient-to-br from-violet-500/25 to-cyan-500/15 text-cyan-400 rounded-2xl border border-violet-500/30 shadow-inner flex items-center justify-center w-12 h-12">
             <i class="fa-solid fa-sitemap text-xl"></i>
           </div>
           <div>
@@ -174,9 +192,9 @@
         </div>
 
         <!-- Live Jam WIB -->
-        <div class="bg-black border border-zinc-800 px-3.5 py-2 rounded-xl text-right">
+        <div class="bg-[#080a1a]/90 border border-indigo-500/25 px-3.5 py-2 rounded-xl text-right">
           <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Waktu WIB Saat Ini</div>
-          <div id="liveWibClock" class="text-xs md:text-sm font-mono-code font-bold text-emerald-400">--:--:-- WIB</div>
+          <div id="liveWibClock" class="text-xs md:text-sm font-mono-code font-bold text-cyan-400">--:--:-- WIB</div>
         </div>
       </div>
 
@@ -185,10 +203,10 @@
         <div class="flex justify-between items-center text-xs text-zinc-300">
           <label for="webSearchInput" class="font-semibold tracking-wide">Masukkan Nama Web:</label>
           <div class="flex items-center gap-2">
-            <button onclick="pasteWebSearch()" class="text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1.5 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+            <button onclick="pasteWebSearch()" class="text-cyan-400 hover:text-cyan-300 transition flex items-center gap-1.5 font-bold bg-violet-500/15 px-2.5 py-1 rounded-lg border border-violet-500/30">
               <i class="fa-regular fa-clipboard"></i> Paste
             </button>
-            <button onclick="clearWebSearch()" class="text-zinc-400 hover:text-white transition flex items-center gap-1 font-semibold bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800">
+            <button onclick="clearWebSearch()" class="text-zinc-400 hover:text-white transition flex items-center gap-1 font-semibold bg-[#141736] px-2.5 py-1 rounded-lg border border-indigo-500/25">
               <i class="fa-solid fa-xmark"></i> Reset
             </button>
           </div>
@@ -199,7 +217,7 @@
             <i class="fa-solid fa-globe"></i>
           </div>
           <input type="text" id="webSearchInput" oninput="handleWebSearch()" autocomplete="off"
-            class="w-full bg-black border border-zinc-800 focus:border-emerald-500/80 text-white placeholder-zinc-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
+            class="w-full bg-[#080a1a]/90 border border-indigo-500/25 focus:border-cyan-400/80 text-white placeholder-zinc-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
             placeholder="Ketik nama web, contoh: KRATONBET...">
         </div>
 
@@ -208,7 +226,7 @@
       </div>
 
       <!-- KARTU HASIL CEK GRUPING -->
-      <div id="grupResultCard" class="bg-black border border-zinc-800 rounded-2xl p-6 text-center space-y-3 shadow-inner transition-all">
+      <div id="grupResultCard" class="bg-[#080a1a]/90 border border-indigo-500/25 rounded-2xl p-6 text-center space-y-3 shadow-inner transition-all">
         <div class="text-zinc-500 text-xs">
           <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
           Ketik nama web di atas untuk menampilkan Gruping & PIC bertugas
@@ -216,26 +234,26 @@
       </div>
 
       <!-- Opsi Simulasi Jam Manual -->
-      <div class="mt-5 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
+      <div class="mt-5 pt-4 border-t border-indigo-500/20 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
         <label class="flex items-center gap-2 cursor-pointer select-none">
-          <input type="checkbox" id="useManualTime" onchange="toggleManualTime()" class="rounded bg-zinc-900 border-zinc-700 text-emerald-500 focus:ring-0">
+          <input type="checkbox" id="useManualTime" onchange="toggleManualTime()" class="rounded bg-[#141736] border-indigo-500/30 text-violet-500 focus:ring-0">
           <span>Simulasi cek jam tertentu (WIB):</span>
         </label>
         <input type="time" id="manualTimeInput" value="09:00" disabled onchange="handleWebSearch()"
-          class="bg-black border border-zinc-800 text-zinc-300 disabled:opacity-40 rounded-lg px-2.5 py-1 font-mono-code text-xs focus:border-emerald-500 outline-none">
+          class="bg-[#080a1a]/90 border border-indigo-500/25 text-zinc-300 disabled:opacity-40 rounded-lg px-2.5 py-1 font-mono-code text-xs focus:border-cyan-400 outline-none">
       </div>
 
       <!-- Info Ringkasan Jadwal Shift -->
-      <div class="mt-5 bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-4 text-[11px] text-zinc-400 space-y-1.5">
+      <div class="mt-5 bg-[#121530]/60 border border-indigo-500/20 rounded-2xl p-4 text-[11px] text-zinc-400 space-y-1.5">
         <div class="font-bold text-zinc-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-          <i class="fa-regular fa-clock text-emerald-400"></i> Ketentuan Shift (08:30 – 20:30 WIB):
+          <i class="fa-regular fa-clock text-cyan-400"></i> Ketentuan Shift (08:30 – 20:30 WIB):
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 font-mono-code">
-          <div>• <span class="text-emerald-400 font-bold">GRUP 1:</span> FAZRUL / ALESANDRO</div>
-          <div>• <span class="text-emerald-400 font-bold">GRUP 2:</span> YUAN / RISKY</div>
-          <div>• <span class="text-emerald-400 font-bold">GRUP 3:</span> BANG ARI / NIDA</div>
-          <div>• <span class="text-emerald-400 font-bold">GRUP 4:</span> WAHYU / GILANG</div>
-          <div class="sm:col-span-2">• <span class="text-emerald-400 font-bold">GRUP 5:</span> Tanpa Nama (Hanya GRUPING 5)</div>
+          <div>• <span class="text-cyan-400 font-bold">GRUP 1:</span> FAZRUL / ALESANDRO</div>
+          <div>• <span class="text-cyan-400 font-bold">GRUP 2:</span> YUAN / RISKY</div>
+          <div>• <span class="text-cyan-400 font-bold">GRUP 3:</span> BANG ARI / NIDA</div>
+          <div>• <span class="text-cyan-400 font-bold">GRUP 4:</span> WAHYU / GILANG</div>
+          <div class="sm:col-span-2">• <span class="text-cyan-400 font-bold">GRUP 5:</span> Tanpa Nama (Hanya GRUPING 5)</div>
         </div>
       </div>
 
@@ -244,12 +262,12 @@
     <!-- ========================================================= -->
     <!-- HALAMAN 3: CEK NAMA GRUP (33 GRUPINGAN)                   -->
     <!-- ========================================================= -->
-    <div id="page-ceknamagrup" class="hidden bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 shadow-[0_8px_30px_rgb(0,0,0,0.8)] rounded-3xl p-6 md:p-8 transition-all">
+    <div id="page-ceknamagrup" class="hidden glass-panel rounded-3xl p-6 md:p-8 transition-all">
       
       <!-- Header Cek Nama Grup -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-5 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-500/25 pb-5 mb-6">
         <div class="flex items-center space-x-3.5">
-          <div class="p-2.5 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 shadow-inner flex items-center justify-center w-12 h-12">
+          <div class="p-2.5 bg-gradient-to-br from-violet-500/25 to-cyan-500/15 text-cyan-400 rounded-2xl border border-violet-500/30 shadow-inner flex items-center justify-center w-12 h-12">
             <i class="fa-solid fa-layer-group text-xl"></i>
           </div>
           <div>
@@ -258,9 +276,9 @@
           </div>
         </div>
 
-        <div class="bg-black border border-zinc-800 px-3.5 py-2 rounded-xl text-right">
+        <div class="bg-[#080a1a]/90 border border-indigo-500/25 px-3.5 py-2 rounded-xl text-right">
           <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-semibold">Total Database</div>
-          <div class="text-xs md:text-sm font-mono-code font-bold text-emerald-400"><span id="totalCustomGroups">33</span> GRUP</div>
+          <div class="text-xs md:text-sm font-mono-code font-bold text-cyan-400"><span id="totalCustomGroups">33</span> GRUP</div>
         </div>
       </div>
 
@@ -269,10 +287,10 @@
         <div class="flex justify-between items-center text-xs text-zinc-300">
           <label for="customWebSearchInput" class="font-semibold tracking-wide">Masukkan Nama Web:</label>
           <div class="flex items-center gap-2">
-            <button onclick="pasteCustomWebSearch()" class="text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1.5 font-bold bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+            <button onclick="pasteCustomWebSearch()" class="text-cyan-400 hover:text-cyan-300 transition flex items-center gap-1.5 font-bold bg-violet-500/15 px-2.5 py-1 rounded-lg border border-violet-500/30">
               <i class="fa-regular fa-clipboard"></i> Paste
             </button>
-            <button onclick="clearCustomWebSearch()" class="text-zinc-400 hover:text-white transition flex items-center gap-1 font-semibold bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800">
+            <button onclick="clearCustomWebSearch()" class="text-zinc-400 hover:text-white transition flex items-center gap-1 font-semibold bg-[#141736] px-2.5 py-1 rounded-lg border border-indigo-500/25">
               <i class="fa-solid fa-xmark"></i> Reset
             </button>
           </div>
@@ -283,7 +301,7 @@
             <i class="fa-solid fa-magnifying-glass"></i>
           </div>
           <input type="text" id="customWebSearchInput" oninput="handleCustomWebSearch()" autocomplete="off"
-            class="w-full bg-black border border-zinc-800 focus:border-emerald-500/80 text-white placeholder-zinc-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
+            class="w-full bg-[#080a1a]/90 border border-indigo-500/25 focus:border-cyan-400/80 text-white placeholder-zinc-600 rounded-2xl pl-11 pr-4 py-4 text-sm md:text-base font-mono-code uppercase tracking-wider focus:outline-none transition shadow-inner"
             placeholder="Ketik nama web, contoh: BIG805, SULTAN189...">
         </div>
 
@@ -292,7 +310,7 @@
       </div>
 
       <!-- KARTU HASIL CEK NAMA GRUP -->
-      <div id="customGrupResultCard" class="bg-black border border-zinc-800 rounded-2xl p-6 text-center space-y-3 shadow-inner transition-all">
+      <div id="customGrupResultCard" class="bg-[#080a1a]/90 border border-indigo-500/25 rounded-2xl p-6 text-center space-y-3 shadow-inner transition-all">
         <div class="text-zinc-500 text-xs">
           <i class="fa-solid fa-keyboard text-lg mb-2 block text-zinc-600"></i>
           Ketik nama web di atas untuk menampilkan Nama Grupnya
@@ -304,58 +322,58 @@
   </div>
 
   <!-- POP-UP MODAL HASIL FORMAT -->
-  <div id="resultModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
-    <div id="modalContent" class="bg-zinc-950 border border-zinc-800 shadow-[0_20px_50px_rgba(0,0,0,0.9)] rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
+  <div id="resultModal" class="fixed inset-0 bg-[#04050f]/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+    <div id="modalContent" class="glass-panel rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
       
-      <div class="flex items-center justify-between px-6 py-4.5 border-b border-zinc-800 bg-black">
+      <div class="flex items-center justify-between px-6 py-4.5 border-b border-indigo-500/25 bg-[#080a1a]/90">
         <div class="flex items-center space-x-3">
-          <div class="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20">
+          <div class="p-2 bg-violet-500/15 text-cyan-400 rounded-xl border border-violet-500/30">
             <i class="fa-solid fa-file-lines text-base"></i>
           </div>
-          <h2 class="text-sm md:text-base font-bold text-white tracking-tight">Hasil Format Pesanan (<span id="modalTabTitle" class="text-emerald-400">GRUPING 1</span>)</h2>
+          <h2 class="text-sm md:text-base font-bold text-white tracking-tight">Hasil Format Pesanan (<span id="modalTabTitle" class="text-cyan-400">GRUPING 1</span>)</h2>
         </div>
-        <button onclick="closeModal()" class="text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-zinc-900 transition">
+        <button onclick="closeModal()" class="text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-[#141736] transition">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
       <div class="p-6 space-y-4 overflow-y-auto">
         <!-- KOTAK FORMAT UTAMA (A1) -->
-        <div class="bg-black border border-zinc-800 rounded-2xl p-4 space-y-2.5 shadow-inner">
+        <div class="bg-[#080a1a]/90 border border-indigo-500/25 rounded-2xl p-4 space-y-2.5 shadow-inner">
           <div class="flex justify-between items-center text-xs font-semibold text-zinc-300">
             <span class="tracking-wide">Format Standar (A1):</span>
-            <button onclick="copyToClipboard('boxA1', 'toastA1')" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
-              <i class="fa-regular fa-copy"></i> Salin <span id="toastA1" class="text-[10px] text-emerald-200 hidden">✓ Disalin!</span>
+            <button onclick="copyToClipboard('boxA1', 'toastA1')" class="bg-violet-600/25 hover:bg-violet-600/40 text-cyan-300 border border-cyan-400/35 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
+              <i class="fa-regular fa-copy"></i> Salin <span id="toastA1" class="text-[10px] text-violet-100 hidden">✓ Disalin!</span>
             </button>
           </div>
-          <textarea id="boxA1" rows="7" class="w-full bg-zinc-950 border border-zinc-900 focus:border-emerald-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-zinc-200 whitespace-pre-wrap leading-relaxed shadow-inner outline-none resize-y"></textarea>
+          <textarea id="boxA1" rows="7" class="w-full bg-[#0b0d21] border border-indigo-500/15 focus:border-cyan-400/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-zinc-200 whitespace-pre-wrap leading-relaxed shadow-inner outline-none resize-y"></textarea>
         </div>
 
         <!-- KOTAK FORMAT MENENGAH (50Jt - 99.9Jt) -->
-        <div id="wrapperA3" class="hidden bg-black border border-sky-500/30 rounded-2xl p-4 space-y-2.5 shadow-inner">
+        <div id="wrapperA3" class="hidden bg-[#080a1a]/90 border border-sky-500/30 rounded-2xl p-4 space-y-2.5 shadow-inner">
           <div class="flex justify-between items-center text-xs font-semibold text-sky-400">
             <span class="tracking-wide">Format WD 50Jt - 99.9Jt:</span>
             <button onclick="copyToClipboard('boxA3', 'toastA3')" class="bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
               <i class="fa-regular fa-copy"></i> Salin <span id="toastA3" class="text-[10px] text-sky-200 hidden">✓ Disalin!</span>
             </button>
           </div>
-          <textarea id="boxA3" rows="6" class="w-full bg-zinc-950 border border-zinc-900 focus:border-sky-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-sky-200 whitespace-pre-wrap leading-relaxed shadow-inner outline-none resize-y"></textarea>
+          <textarea id="boxA3" rows="6" class="w-full bg-[#0b0d21] border border-indigo-500/15 focus:border-sky-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-sky-200 whitespace-pre-wrap leading-relaxed shadow-inner outline-none resize-y"></textarea>
         </div>
 
         <!-- KOTAK FORMAT WD DI ATAS 100JT (A2) -->
-        <div id="wrapperA2" class="hidden bg-black border border-amber-500/30 rounded-2xl p-4 space-y-2.5 shadow-inner">
+        <div id="wrapperA2" class="hidden bg-[#080a1a]/90 border border-amber-500/30 rounded-2xl p-4 space-y-2.5 shadow-inner">
           <div class="flex justify-between items-center text-xs font-semibold text-amber-400">
             <span class="tracking-wide">Format WD Di Atas 100Jt (A2):</span>
             <button onclick="copyToClipboard('boxA2', 'toastA2')" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
               <i class="fa-regular fa-copy"></i> Salin <span id="toastA2" class="text-[10px] text-amber-200 hidden">✓ Disalin!</span>
             </button>
           </div>
-          <textarea id="boxA2" rows="9" class="w-full bg-zinc-950 border border-zinc-900 focus:border-amber-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-amber-200 whitespace-pre-wrap leading-relaxed shadow-inner outline-none resize-y"></textarea>
+          <textarea id="boxA2" rows="9" class="w-full bg-[#0b0d21] border border-indigo-500/15 focus:border-amber-500/60 rounded-xl p-4 text-xs md:text-sm font-mono-code text-amber-200 whitespace-pre-wrap leading-relaxed shadow-inner outline-none resize-y"></textarea>
         </div>
       </div>
 
-      <div class="px-6 py-4 border-t border-zinc-800 bg-black flex justify-end">
-        <button onclick="closeModal()" class="px-5 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded-xl transition shadow">
+      <div class="px-6 py-4 border-t border-indigo-500/25 bg-[#080a1a]/90 flex justify-end">
+        <button onclick="closeModal()" class="px-5 py-2.5 bg-[#141736] hover:bg-[#222756] text-white text-xs font-semibold rounded-xl transition shadow">
           Tutup
         </button>
       </div>
@@ -522,8 +540,8 @@
       const navGrup = document.getElementById('nav-cekgrup');
       const navNamaGrup = document.getElementById('nav-ceknamagrup');
 
-      const activeClass = "py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20";
-      const inactiveClass = "py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-zinc-900";
+      const activeClass = "py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 glow-active text-white";
+      const inactiveClass = "py-3 px-2 md:px-4 rounded-xl font-bold text-[11px] md:text-sm transition flex items-center justify-center gap-1.5 md:gap-2 text-zinc-400 hover:text-white hover:bg-[#141736]";
 
       pageTx.classList.add('hidden');
       pageGrup.classList.add('hidden');
@@ -569,7 +587,7 @@
       const matches = ALL_CUSTOM_WEBS.filter(w => w.includes(query)).slice(0, 8);
       suggEl.innerHTML = matches.map(w => `
         <button onclick="selectCustomWebSuggestion('${w}')" 
-          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800'}">
+          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-violet-500/25 text-cyan-300 border-cyan-400/50 font-bold' : 'bg-[#141736] hover:bg-[#222756] text-zinc-300 border-indigo-500/25'}">
           ${w}
         </button>
       `).join('');
@@ -583,26 +601,26 @@
 
         cardEl.innerHTML = `
           <div class="space-y-4">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-mono-code">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-cyan-400 text-[11px] font-mono-code">
               <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> • Total ${members.length} Web di Grup Ini
             </div>
 
-            <div class="text-xl md:text-2xl font-extrabold tracking-wide text-white font-mono-code bg-zinc-950 border border-emerald-500/30 py-4 px-4 rounded-2xl shadow-inner select-all">
+            <div class="text-xl md:text-2xl font-extrabold tracking-wide text-white font-mono-code bg-[#0b0d21] border border-cyan-400/35 py-4 px-4 rounded-2xl shadow-inner select-all">
               ${groupName}
             </div>
 
             <div class="flex items-center justify-center gap-2">
-              <button onclick="copyCustomGrupResult('${safeGroupText}')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+              <button onclick="copyCustomGrupResult('${safeGroupText}')" class="glow-active text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-violet-900/30">
                 <i class="fa-regular fa-copy"></i>
                 <span id="copyCustomGrupBtnText">Salin Nama Grup</span>
               </button>
             </div>
 
-            <div class="text-left bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-3.5 mt-2">
+            <div class="text-left bg-[#0b0d21]/80 border border-indigo-500/20 rounded-xl p-3.5 mt-2">
               <div class="text-[10px] text-zinc-500 uppercase tracking-wider font-bold mb-2">Anggota Web dalam ${groupName}:</div>
               <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
                 ${members.map(m => `
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono-code border ${m.trim().toUpperCase() === matchedWeb ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold' : 'bg-zinc-900 text-zinc-400 border-zinc-800'}">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono-code border ${m.trim().toUpperCase() === matchedWeb ? 'bg-violet-500/25 text-cyan-300 border-cyan-400/50 font-bold' : 'bg-[#141736] text-zinc-400 border-indigo-500/25'}">
                     ${m}
                   </span>
                 `).join('')}
@@ -735,7 +753,7 @@
       const matches = ALL_WEBS.filter(w => w.includes(query)).slice(0, 8);
       suggEl.innerHTML = matches.map(w => `
         <button onclick="selectWebSuggestion('${w}')" 
-          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-bold' : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border-zinc-800'}">
+          class="px-2.5 py-1 rounded-lg text-[11px] font-mono-code transition border ${w === query ? 'bg-violet-500/25 text-cyan-300 border-cyan-400/50 font-bold' : 'bg-[#141736] hover:bg-[#222756] text-zinc-300 border-indigo-500/25'}">
           ${w}
         </button>
       `).join('');
@@ -750,16 +768,16 @@
 
         cardEl.innerHTML = `
           <div class="space-y-3">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-mono-code">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-cyan-400 text-[11px] font-mono-code">
               <i class="fa-solid fa-check-circle"></i> WEB: <strong>${matchedWeb}</strong> • ${isDayShift ? 'Shift Pagi/Siang (08:30-20:30)' : 'Shift Malam (20:31-08:29)'}
             </div>
 
-            <div id="finalGrupOutput" class="text-2xl md:text-3xl font-extrabold tracking-wide text-white font-mono-code bg-zinc-950 border border-emerald-500/30 py-4 px-4 rounded-2xl shadow-inner select-all">
+            <div id="finalGrupOutput" class="text-2xl md:text-3xl font-extrabold tracking-wide text-white font-mono-code bg-[#0b0d21] border border-cyan-400/35 py-4 px-4 rounded-2xl shadow-inner select-all">
               ${resultText}
             </div>
 
             <div class="flex items-center justify-center gap-2 pt-1">
-              <button onclick="copyGrupResult('${resultText}')" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+              <button onclick="copyGrupResult('${resultText}')" class="glow-active text-white text-xs font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-violet-900/30">
                 <i class="fa-regular fa-copy"></i>
                 <span id="copyGrupBtnText">Salin Hasil</span>
               </button>
@@ -938,11 +956,11 @@
       currentTab = tabName;
       document.getElementById('currentTabLabel').textContent = tabName;
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = "tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-zinc-900";
+        btn.className = "tab-btn py-2.5 font-bold rounded-xl transition text-xs text-zinc-400 hover:text-white hover:bg-[#141736]";
       });
       const activeBtn = document.getElementById(`tab-${tabName}`);
       if (activeBtn) {
-        activeBtn.className = "tab-btn py-2.5 font-bold rounded-xl transition text-xs bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-900/20";
+        activeBtn.className = "tab-btn py-2.5 font-bold rounded-xl transition text-xs glow-active text-white";
       }
       showStatus(`Aktif di ${tabName}`, 'info');
     }
@@ -1263,9 +1281,9 @@ LINK KEMENANGAN :`;
 
     function showStatus(msg, type) {
       const box = document.getElementById('statusBox');
-      box.classList.remove('hidden', 'border-emerald-500/30', 'border-rose-500/30', 'border-sky-500/30', 'text-emerald-300', 'text-rose-300', 'text-sky-300');
-      let icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' : (type === 'error' ? '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>' : '<i class="fa-solid fa-circle-info text-sky-400"></i>');
-      let borderColor = type === 'success' ? 'border-emerald-500/30' : (type === 'error' ? 'border-rose-500/30' : 'border-sky-500/30');
+      box.classList.remove('hidden', 'border-cyan-400/35', 'border-rose-500/30', 'border-sky-500/30', 'text-cyan-300', 'text-rose-300', 'text-sky-300');
+      let icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-cyan-400"></i>' : (type === 'error' ? '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>' : '<i class="fa-solid fa-circle-info text-sky-400"></i>');
+      let borderColor = type === 'success' ? 'border-cyan-400/35' : (type === 'error' ? 'border-rose-500/30' : 'border-sky-500/30');
       box.classList.add(borderColor);
       box.innerHTML = `${icon} <span class="text-zinc-200">${msg}</span>`;
     }
