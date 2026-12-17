@@ -57,12 +57,10 @@
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 md:p-6 relative overflow-x-hidden">
 
-  <!-- VIDEO BACKGROUND -->
   <video id="bgVideo" autoplay muted loop playsinline class="hidden">
     <source id="videoSource" src="" type="video/mp4">
   </video>
 
-  <!-- TOP NAVIGATION BAR (3 MENU SEJAJAR) -->
   <div class="w-full max-w-2xl nav-pill rounded-2xl p-1.5 mb-3.5 flex items-center justify-between gap-1.5 z-10">
     <button type="button" onclick="switchMainPage('transaksi')" id="nav-transaksi"
       class="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 emerald-active text-white">
@@ -81,14 +79,9 @@
     </button>
   </div>
 
-  <!-- MAIN CONTAINER -->
   <div class="w-full max-w-2xl z-10">
 
-    <!-- ========================================================= -->
-    <!-- HALAMAN 1: FORMAT TRANSAKSI (TANPA PILIHAN GRUP 1-5)      -->
-    <!-- ========================================================= -->
     <div id="page-transaksi" class="glass-card rounded-3xl p-5 sm:p-7 space-y-5">
-      <!-- Header -->
       <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-[#141926] border border-emerald-500/30 flex items-center justify-center shrink-0">
@@ -121,7 +114,6 @@
         </div>
       </div>
 
-      <!-- Area Input Transaksi -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <label for="inputText" class="text-xs sm:text-sm font-bold text-slate-200">
@@ -146,7 +138,6 @@
 
       <div id="statusBox" class="hidden p-3 rounded-xl text-xs flex items-center gap-2.5 font-medium border bg-[#090b12]"></div>
 
-      <!-- Tombol Kirim Transaksi -->
       <button type="button" id="sendBtn" onclick="processAndShowResult()"
         class="w-full emerald-active active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2.5 text-sm">
         <i class="fa-solid fa-paper-plane"></i>
@@ -154,9 +145,6 @@
       </button>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- HALAMAN 2: CEK GRUP & WEB (SHIFT WIB + EDITABLE SUPABASE) -->
-    <!-- ========================================================= -->
     <div id="page-cekgrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
         <div>
@@ -213,7 +201,6 @@
         </div>
       </div>
 
-      <!-- Jadwal Shift PIC (Editable & Simpan Supabase) -->
       <div class="bg-[#06070c]/85 border border-white/10 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
@@ -241,9 +228,6 @@
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- HALAMAN 3: CEK NAMA GRUP                                  -->
-    <!-- ========================================================= -->
     <div id="page-ceknamagrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
       <div class="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
         <div>
@@ -293,7 +277,6 @@
 
   </div>
 
-  <!-- POP-UP MODAL HASIL FORMAT -->
   <div id="resultModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
     <div id="modalContent" class="glass-card rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#090b12]">
@@ -352,17 +335,23 @@
   </div>
 
   <script>
+
     const SUPABASE_URL = 'https://keadrtohkrjoltcissqj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable__dXhUS3eSgSx6Op3hVIYpQ_IKMhqMos';
 
-    const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
+    let client = null;
+    let bgChannel = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
+      }
+    } catch (e) {
+      console.warn('Supabase init warning:', e);
+    }
 
     let currentTab = 'ALL GRUP';
 
-    // =========================================================================
-    // DATABASE 1: MAPPING WEB KE GRUP 1 - 5 (SHIFT WIB)
-    // =========================================================================
     const WEB_GROUPS = {
       1: [
         "KRATONBET","BARABET78","TEMBUS78","DINDA77","TITAN79","MANTUL189","ANGKASA189","PANGLIMA88","BASTIAN89",
@@ -436,9 +425,6 @@
       });
     });
 
-    // =========================================================================
-    // DATABASE 2: CEK NAMA GRUP (34 GRUP LENGKAP)
-    // =========================================================================
     const CUSTOM_WEB_GROUPS = {
       "805 GRUB": ["BIG805", "ASTON138", "CUAN805", "HOKI805"],
       "TIGER GRUP TEAM A": ["MATADOR78", "TEMAN69", "TW88", "RAJAXWIN78", "BANTENG128", "RESTU189", "ANDALAN69", "BOLAKAWAN", "QRIS189", "HOLIDAY88", "PESONA77", "SUARA89", "PELUANG77", "SEKAWAN78", "MERAK78", "MORTAL78", "GOZO78"],
@@ -486,19 +472,24 @@
       });
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('inputText').addEventListener('input', updateCharCount);
-      document.getElementById('totalCustomGroups').textContent = Object.keys(CUSTOM_WEB_GROUPS).length;
+    function initApp() {
+      const inp = document.getElementById('inputText');
+      if (inp) inp.addEventListener('input', updateCharCount);
+      const tot = document.getElementById('totalCustomGroups');
+      if (tot) tot.textContent = Object.keys(CUSTOM_WEB_GROUPS).length;
       loadSavedBackground();
       fetchLatestBackgroundFromStorage();
       startWibClock();
       loadShiftSchedulesFromSupabase();
-    });
+    }
 
-    // =========================================================================
-    // NAVIGASI 3 HALAMAN
-    // =========================================================================
-    function switchMainPage(page) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+
+    window.switchMainPage = function(page) {
       const pageTx = document.getElementById('page-transaksi');
       const pageGrup = document.getElementById('page-cekgrup');
       const pageNamaGrup = document.getElementById('page-ceknamagrup');
@@ -509,30 +500,29 @@
       const activeClass = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 emerald-active text-white";
       const inactiveClass = "flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5";
 
-      pageTx.classList.add('hidden');
-      pageGrup.classList.add('hidden');
-      pageNamaGrup.classList.add('hidden');
-      navTx.className = inactiveClass;
-      navGrup.className = inactiveClass;
-      navNamaGrup.className = inactiveClass;
+      if (pageTx) pageTx.classList.add('hidden');
+      if (pageGrup) pageGrup.classList.add('hidden');
+      if (pageNamaGrup) pageNamaGrup.classList.add('hidden');
+      if (navTx) navTx.className = inactiveClass;
+      if (navGrup) navGrup.className = inactiveClass;
+      if (navNamaGrup) navNamaGrup.className = inactiveClass;
 
       if (page === 'transaksi') {
-        pageTx.classList.remove('hidden');
-        navTx.className = activeClass;
+        if (pageTx) pageTx.classList.remove('hidden');
+        if (navTx) navTx.className = activeClass;
       } else if (page === 'cekgrup') {
-        pageGrup.classList.remove('hidden');
-        navGrup.className = activeClass;
-        document.getElementById('webSearchInput').focus();
+        if (pageGrup) pageGrup.classList.remove('hidden');
+        if (navGrup) navGrup.className = activeClass;
+        const s = document.getElementById('webSearchInput');
+        if (s) s.focus();
       } else {
-        pageNamaGrup.classList.remove('hidden');
-        navNamaGrup.className = activeClass;
-        document.getElementById('customWebSearchInput').focus();
+        if (pageNamaGrup) pageNamaGrup.classList.remove('hidden');
+        if (navNamaGrup) navNamaGrup.className = activeClass;
+        const c = document.getElementById('customWebSearchInput');
+        if (c) c.focus();
       }
-    }
+    };
 
-    // =========================================================================
-    // LOGIKA HALAMAN 3: CEK NAMA GRUP
-    // =========================================================================
     function handleCustomWebSearch() {
       const inputEl = document.getElementById('customWebSearchInput');
       const query = inputEl.value.trim().toUpperCase();
@@ -563,7 +553,7 @@
       if (matchedWeb) {
         const groupName = CUSTOM_WEB_TO_GROUP[matchedWeb];
         const members = CUSTOM_WEB_GROUPS[groupName] || [];
-        const safeGroupText = groupName.replace(/'/g, "\'");
+        const safeGroupText = groupName.replace(/'/g, "\\'");
 
         cardEl.innerHTML = `
           <div class="space-y-4">
@@ -637,9 +627,6 @@
       }
     }
 
-    // =========================================================================
-    // LOGIKA JAM WIB, JADWAL SHIFT PIC & PENENTUAN PIC SHIFT (HALAMAN 2)
-    // =========================================================================
     function getCurrentWibMinutesAndLabel() {
       const useManual = document.getElementById('useManualTime')?.checked;
       if (useManual) {
@@ -759,6 +746,7 @@
 
     async function loadShiftSchedulesFromSupabase() {
       renderShiftScheduleUI();
+      if (!client) return;
       try {
         const { data, error } = await client
           .from('shift_schedules')
@@ -818,6 +806,15 @@
       renderShiftScheduleUI();
       handleWebSearch();
 
+      if (!client) {
+        isEditingShift = false;
+        document.getElementById('shiftDisplayList').classList.remove('hidden');
+        document.getElementById('shiftEditList').classList.add('hidden');
+        if (btnSave) btnSave.classList.add('hidden');
+        document.getElementById('btnToggleEditShift').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>';
+        return;
+      }
+
       if (btnSave) btnSave.disabled = true;
       if (badge) {
         badge.textContent = "Menyimpan...";
@@ -840,7 +837,9 @@
             badge.className = "text-rose-400 font-semibold";
           }
         } else {
-          bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
+          if (bgChannel) {
+            bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
+          }
           if (badge) {
             badge.textContent = "Tersimpan di Supabase ✓";
             badge.className = "text-emerald-400 font-semibold";
@@ -858,13 +857,31 @@
       }
     }
 
-    bgChannel.on('broadcast', { event: 'update_shift' }, ({ payload }) => {
-      if (payload && payload.schedule) {
-        SHIFT_SCHEDULE = payload.schedule;
-        renderShiftScheduleUI();
-        handleWebSearch();
-      }
-    });
+    if (bgChannel) {
+      bgChannel.on('broadcast', { event: 'update_shift' }, ({ payload }) => {
+        if (payload && payload.schedule) {
+          SHIFT_SCHEDULE = payload.schedule;
+          renderShiftScheduleUI();
+          handleWebSearch();
+        }
+      });
+
+      bgChannel.subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
+        }
+      });
+
+      bgChannel.on('broadcast', { event: 'update_bg' }, ({ payload }) => {
+        if (payload.mediaUrl) {
+          applyBackground(payload.mediaUrl, payload.mediaType);
+          localStorage.setItem('custom_app_bg', payload.mediaUrl);
+          localStorage.setItem('custom_app_bg_type', payload.mediaType);
+        } else {
+          resetBackgroundLocal();
+        }
+      });
+    }
 
     function getShiftOutputText(grupNum, totalMinutes) {
       const isDayShift = totalMinutes >= (8 * 60 + 30) && totalMinutes <= (20 * 60 + 30);
@@ -972,26 +989,8 @@
       }
     }
 
-    // =========================================================================
-    // SUPABASE BACKGROUND SYNC & PARSER TRANSAKSI
-    // =========================================================================
-    bgChannel.subscribe((status) => {
-      if (status === 'SUBSCRIBED') {
-        bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
-      }
-    });
-
-    bgChannel.on('broadcast', { event: 'update_bg' }, ({ payload }) => {
-      if (payload.mediaUrl) {
-        applyBackground(payload.mediaUrl, payload.mediaType);
-        localStorage.setItem('custom_app_bg', payload.mediaUrl);
-        localStorage.setItem('custom_app_bg_type', payload.mediaType);
-      } else {
-        resetBackgroundLocal();
-      }
-    });
-
     async function fetchLatestBackgroundFromStorage() {
+      if (!client) return;
       try {
         const { data: files, error } = await client.storage.from('backgrounds').list('', {
           sortBy: { column: 'created_at', order: 'desc' }
@@ -1019,6 +1018,10 @@
     async function uploadAndSyncBackground(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (!client) {
+        showStatus('Supabase tidak aktif di mode preview lokal.', 'error');
+        return;
+      }
 
       showStatus('Mengunggah file ke Supabase Storage...', 'info');
 
@@ -1043,7 +1046,9 @@
       localStorage.setItem('custom_app_bg', publicUrl);
       localStorage.setItem('custom_app_bg_type', mediaType);
 
-      bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: publicUrl, mediaType: mediaType } });
+      if (bgChannel) {
+        bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: publicUrl, mediaType: mediaType } });
+      }
       showStatus('Background berhasil disinkronkan & dibersihkan otomatis!', 'success');
 
       if (existingFiles && existingFiles.length > 0) {
@@ -1056,7 +1061,9 @@
 
     function resetAndSyncBackground() {
       resetBackgroundLocal();
-      bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: null, mediaType: null } });
+      if (bgChannel) {
+        bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: null, mediaType: null } });
+      }
       showStatus('Background di-reset untuk semua perangkat.', 'info');
     }
 
@@ -1117,9 +1124,7 @@
       }
 
       try {
-        const lines = rawText.split(/
-?
-/).map(line => line.trim()).filter(line => line !== "");
+        const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== "");
 
         let web = "-";
         const platIdx = lines.findIndex(l => l.toLowerCase() === "platform");
@@ -1420,6 +1425,7 @@ LINK KEMENANGAN :`;
       box.classList.add(borderColor);
       box.innerHTML = `${icon} <span class="text-slate-200">${msg}</span>`;
     }
+
   </script>
 </body>
 </html>
