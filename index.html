@@ -211,18 +211,32 @@
             </div>
           </div>
 
-          <!-- Kanan: Ringkasan Shift -->
+          <!-- Kanan: Jadwal Shift PIC (Editable & Sync Supabase) -->
           <div class="bento-card rounded-3xl p-6 flex flex-col justify-between gap-4">
             <div class="space-y-3">
-              <div class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <i class="fa-regular fa-clock text-cyan-400"></i> Jadwal Shift PIC
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <i class="fa-regular fa-clock text-cyan-400"></i> Jadwal Shift PIC
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btnToggleEditShift" onclick="toggleShiftEditMode()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10 transition flex items-center gap-1">
+                    <i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>
+                  </button>
+                  <button type="button" id="btnSaveShift" onclick="saveShiftSchedulesToSupabase()" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold glow-active text-white transition flex items-center gap-1">
+                    <i class="fa-solid fa-floppy-disk"></i> <span>Simpan</span>
+                  </button>
+                </div>
               </div>
-              <div class="space-y-2 text-xs font-mono-code">
-                <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between"><span class="text-cyan-400 font-bold">GRUP 1</span><span class="text-slate-300">FAZRUL / ALESANDRO</span></div>
-                <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between"><span class="text-cyan-400 font-bold">GRUP 2</span><span class="text-slate-300">YUAN / RISKY</span></div>
-                <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between"><span class="text-cyan-400 font-bold">GRUP 3</span><span class="text-slate-300">BANG ARI / NIDA</span></div>
-                <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between"><span class="text-cyan-400 font-bold">GRUP 4</span><span class="text-slate-300">WAHYU / GILANG</span></div>
-                <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between"><span class="text-cyan-400 font-bold">GRUP 5</span><span class="text-slate-400">Tanpa Nama PIC</span></div>
+
+              <!-- Mode Tampilan -->
+              <div id="shiftDisplayList" class="space-y-2 text-xs font-mono-code"></div>
+
+              <!-- Mode Edit -->
+              <div id="shiftEditList" class="hidden space-y-2 text-xs font-mono-code"></div>
+
+              <div id="shiftSyncStatus" class="text-[11px] text-slate-400 flex items-center justify-between pt-1">
+                <span><i class="fa-solid fa-database text-violet-400 mr-1"></i> Tabel: <code class="text-cyan-300">shift_schedules</code></span>
+                <span id="shiftSyncBadge" class="text-emerald-400 font-semibold">Default / Sync</span>
               </div>
             </div>
           </div>
@@ -479,6 +493,7 @@
       loadSavedBackground();
       fetchLatestBackgroundFromStorage();
       startWibClock();
+      loadShiftSchedulesFromSupabase();
     });
 
     // =========================================================================
@@ -666,23 +681,202 @@
       handleWebSearch();
     }
 
+    const DEFAULT_SHIFT_SCHEDULE = {
+      1: { dayPic: "FAZRUL", nightPic: "ALESANDRO" },
+      2: { dayPic: "YUAN", nightPic: "RISKY" },
+      3: { dayPic: "BANG ARI", nightPic: "NIDA" },
+      4: { dayPic: "WAHYU", nightPic: "GILANG" },
+      5: { dayPic: "", nightPic: "" }
+    };
+
+    let SHIFT_SCHEDULE = JSON.parse(JSON.stringify(DEFAULT_SHIFT_SCHEDULE));
+    let isEditingShift = false;
+
+    function formatShiftPairLabel(grupNum) {
+      const cfg = SHIFT_SCHEDULE[grupNum] || { dayPic: "", nightPic: "" };
+      const d = (cfg.dayPic || "").trim();
+      const n = (cfg.nightPic || "").trim();
+      if (!d && !n) return "Tanpa Nama PIC";
+      if (d && n) return `${d} / ${n}`;
+      return d || n;
+    }
+
+    function renderShiftScheduleUI() {
+      const displayEl = document.getElementById('shiftDisplayList');
+      const editEl = document.getElementById('shiftEditList');
+      if (!displayEl || !editEl) return;
+
+      displayEl.innerHTML = [1, 2, 3, 4, 5].map(g => {
+        const label = formatShiftPairLabel(g);
+        const isEmpty = label === "Tanpa Nama PIC";
+        return `
+          <div class="bg-white/[0.03] border border-white/5 rounded-xl p-3 flex justify-between items-center gap-2">
+            <span class="text-cyan-400 font-bold shrink-0">GRUP ${g}</span>
+            <span class="${isEmpty ? 'text-slate-500 italic' : 'text-slate-200 text-right truncate'}">${label}</span>
+          </div>
+        `;
+      }).join('');
+
+      editEl.innerHTML = [1, 2, 3, 4, 5].map(g => {
+        const cfg = SHIFT_SCHEDULE[g] || { dayPic: "", nightPic: "" };
+        return `
+          <div class="bg-white/[0.04] border border-cyan-400/25 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-cyan-400 font-bold text-[11px]">GRUP ${g}</span>
+              <span class="text-[10px] text-slate-400 font-sans">Pagi/Siang &amp; Malam</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="shift-day-${g}" type="text" value="${(cfg.dayPic || '').replace(/"/g, '&quot;')}" placeholder="PIC Siang"
+                class="bg-[#050814] border border-white/10 focus:border-cyan-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
+              <input id="shift-night-${g}" type="text" value="${(cfg.nightPic || '').replace(/"/g, '&quot;')}" placeholder="PIC Malam"
+                class="bg-[#050814] border border-white/10 focus:border-cyan-400 rounded-lg px-2 py-1.5 text-[11px] text-white outline-none">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleShiftEditMode() {
+      isEditingShift = !isEditingShift;
+      const displayEl = document.getElementById('shiftDisplayList');
+      const editEl = document.getElementById('shiftEditList');
+      const btnEdit = document.getElementById('btnToggleEditShift');
+      const btnSave = document.getElementById('btnSaveShift');
+
+      if (isEditingShift) {
+        renderShiftScheduleUI();
+        displayEl.classList.add('hidden');
+        editEl.classList.remove('hidden');
+        btnSave.classList.remove('hidden');
+        btnEdit.innerHTML = '<i class="fa-solid fa-xmark"></i> <span>Batal</span>';
+      } else {
+        displayEl.classList.remove('hidden');
+        editEl.classList.add('hidden');
+        btnSave.classList.add('hidden');
+        btnEdit.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>';
+      }
+    }
+
+    async function loadShiftSchedulesFromSupabase() {
+      renderShiftScheduleUI();
+      try {
+        const { data, error } = await client
+          .from('shift_schedules')
+          .select('grup_number, day_pic, night_pic')
+          .order('grup_number', { ascending: true });
+
+        if (error) {
+          console.warn("Supabase shift_schedules belum tersedia / RLS:", error.message);
+          const badge = document.getElementById('shiftSyncBadge');
+          if (badge) {
+            badge.textContent = "Lokal / Setup DB";
+            badge.className = "text-amber-400 font-semibold";
+          }
+          return;
+        }
+
+        if (Array.isArray(data) && data.length > 0) {
+          data.forEach(row => {
+            const g = Number(row.grup_number);
+            if (SHIFT_SCHEDULE[g]) {
+              SHIFT_SCHEDULE[g] = {
+                dayPic: (row.day_pic || "").trim().toUpperCase(),
+                nightPic: (row.night_pic || "").trim().toUpperCase()
+              };
+            }
+          });
+          renderShiftScheduleUI();
+          handleWebSearch();
+          const badge = document.getElementById('shiftSyncBadge');
+          bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
+          if (badge) {
+            badge.textContent = "Tersimpan di Supabase ✓";
+            badge.className = "text-emerald-400 font-semibold";
+          }
+        }
+      } catch (err) {
+        console.error("Gagal memuat jadwal shift:", err);
+      }
+    }
+
+    async function saveShiftSchedulesToSupabase() {
+      const btnSave = document.getElementById('btnSaveShift');
+      const badge = document.getElementById('shiftSyncBadge');
+      const rows = [];
+
+      for (const g of [1, 2, 3, 4, 5]) {
+        const dayVal = (document.getElementById(`shift-day-${g}`)?.value || "").trim().toUpperCase();
+        const nightVal = (document.getElementById(`shift-night-${g}`)?.value || "").trim().toUpperCase();
+        SHIFT_SCHEDULE[g] = { dayPic: dayVal, nightPic: nightVal };
+        rows.push({
+          grup_number: g,
+          day_pic: dayVal,
+          night_pic: nightVal,
+          updated_at: new Date().toISOString()
+        });
+      }
+
+      renderShiftScheduleUI();
+      handleWebSearch();
+
+      if (btnSave) btnSave.disabled = true;
+      if (badge) {
+        badge.textContent = "Menyimpan...";
+        badge.className = "text-cyan-300 font-semibold";
+      }
+
+      try {
+        const { error } = await client
+          .from('shift_schedules')
+          .upsert(rows, { onConflict: 'grup_number' });
+
+        if (error) {
+          alert(
+            "Gagal menyimpan ke tabel 'shift_schedules' di Supabase:\n" +
+            error.message +
+            "\n\nPastikan tabel 'shift_schedules' sudah dibuat di SQL Editor Supabase."
+          );
+          if (badge) {
+            badge.textContent = "Gagal Simpan DB";
+            badge.className = "text-rose-400 font-semibold";
+          }
+        } else {
+          bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
+          if (badge) {
+            badge.textContent = "Tersimpan di Supabase ✓";
+            badge.className = "text-emerald-400 font-semibold";
+          }
+          isEditingShift = false;
+          document.getElementById('shiftDisplayList').classList.remove('hidden');
+          document.getElementById('shiftEditList').classList.add('hidden');
+          btnSave.classList.add('hidden');
+          document.getElementById('btnToggleEditShift').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>';
+        }
+      } catch (err) {
+        console.error("Error upsert shift_schedules:", err);
+      } finally {
+        if (btnSave) btnSave.disabled = false;
+      }
+    }
+
+    bgChannel.on('broadcast', { event: 'update_shift' }, ({ payload }) => {
+      if (payload && payload.schedule) {
+        SHIFT_SCHEDULE = payload.schedule;
+        renderShiftScheduleUI();
+        handleWebSearch();
+      }
+    });
+
     function getShiftOutputText(grupNum, totalMinutes) {
       const isDayShift = totalMinutes >= (8 * 60 + 30) && totalMinutes <= (20 * 60 + 30);
+      const cfg = SHIFT_SCHEDULE[grupNum];
+      if (!cfg) return "TIDAK DITEMUKAN";
 
-      switch (grupNum) {
-        case 1:
-          return `GRUPING 1 - ${isDayShift ? 'FAZRUL' : 'ALESANDRO'}`;
-        case 2:
-          return `GRUPING 2 - ${isDayShift ? 'YUAN' : 'RISKY'}`;
-        case 3:
-          return `GRUPING 3 - ${isDayShift ? 'BANG ARI' : 'NIDA'}`;
-        case 4:
-          return `GRUPING 4 - ${isDayShift ? 'WAHYU' : 'GILANG'}`;
-        case 5:
-          return `GRUPING 5`;
-        default:
-          return `TIDAK DITEMUKAN`;
+      const activePic = (isDayShift ? cfg.dayPic : cfg.nightPic || "").trim();
+      if (activePic) {
+        return `GRUPING ${grupNum} - ${activePic}`;
       }
+      return `GRUPING ${grupNum}`;
     }
 
     function handleWebSearch() {
