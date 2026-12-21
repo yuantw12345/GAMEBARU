@@ -11,12 +11,145 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
+    :root {
+      --accent-rgb: 139, 92, 246;
+      --accent: #8b5cf6;
+      --accent-light: #a78bfa;
+      --accent-dark: #7c3aed;
+      --page-bg: #100d1a;
+      --panel-bg: 24, 18, 38;
+      --panel-deep: #080611;
+      --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #c026d3 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #a78bfa 0%, #d946ef 100%);
+    }
+    body[data-theme="ocean"] {
+      --accent-rgb: 14, 165, 233;
+      --accent: #0ea5e9;
+      --accent-light: #38bdf8;
+      --accent-dark: #0284c7;
+      --page-bg: #08111c;
+      --panel-bg: 10, 21, 34;
+      --panel-deep: #050b12;
+      --accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    }
+    body[data-theme="violet"] {
+      --accent-rgb: 139, 92, 246;
+      --accent: #8b5cf6;
+      --accent-light: #a78bfa;
+      --accent-dark: #7c3aed;
+      --page-bg: #100d1a;
+      --panel-bg: 24, 18, 38;
+      --panel-deep: #080611;
+      --accent-gradient: linear-gradient(135deg, #8b5cf6 0%, #c026d3 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #a78bfa 0%, #d946ef 100%);
+    }
+    body[data-theme="sunset"] {
+      --accent-rgb: 249, 115, 22;
+      --accent: #f97316;
+      --accent-light: #fb923c;
+      --accent-dark: #ea580c;
+      --page-bg: #17100b;
+      --panel-bg: 35, 23, 16;
+      --panel-deep: #0d0906;
+      --accent-gradient: linear-gradient(135deg, #f97316 0%, #e11d48 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #fb923c 0%, #f43f5e 100%);
+    }
+    body[data-theme="emerald"] {
+      --accent-rgb: 16, 185, 129;
+      --accent: #10b981;
+      --accent-light: #34d399;
+      --accent-dark: #059669;
+      --page-bg: #071511;
+      --panel-bg: 13, 30, 25;
+      --panel-deep: #040d0a;
+      --accent-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    }
+    body[data-theme="rose"] {
+      --accent-rgb: 244, 63, 94;
+      --accent: #f43f5e;
+      --accent-light: #fb7185;
+      --accent-dark: #e11d48;
+      --page-bg: #19090e;
+      --panel-bg: 38, 16, 24;
+      --panel-deep: #0d0508;
+      --accent-gradient: linear-gradient(135deg, #f43f5e 0%, #db2777 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #fb7185 0%, #ec4899 100%);
+    }
+    body[data-theme="amber"] {
+      --accent-rgb: 245, 158, 11;
+      --accent: #f59e0b;
+      --accent-light: #fbbf24;
+      --accent-dark: #d97706;
+      --page-bg: #181308;
+      --panel-bg: 38, 31, 17;
+      --panel-deep: #0e0b05;
+      --accent-gradient: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
+    }
+    body[data-theme="lime"] {
+      --accent-rgb: 132, 204, 22;
+      --accent: #84cc16;
+      --accent-light: #a3e635;
+      --accent-dark: #65a30d;
+      --page-bg: #11170a;
+      --panel-bg: 26, 35, 17;
+      --panel-deep: #090d06;
+      --accent-gradient: linear-gradient(135deg, #84cc16 0%, #16a34a 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #a3e635 0%, #22c55e 100%);
+    }
+    body[data-theme="cyan"] {
+      --accent-rgb: 6, 182, 212;
+      --accent: #06b6d4;
+      --accent-light: #22d3ee;
+      --accent-dark: #0891b2;
+      --page-bg: #071416;
+      --panel-bg: 10, 31, 36;
+      --panel-deep: #040b0d;
+      --accent-gradient: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+    }
+    body[data-theme="indigo"] {
+      --accent-rgb: 99, 102, 241;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-dark: #4f46e5;
+      --page-bg: #0d0d1b;
+      --panel-bg: 22, 22, 46;
+      --panel-deep: #07070f;
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #7c3aed 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #818cf8 0%, #8b5cf6 100%);
+    }
+    body[data-theme="pink"] {
+      --accent-rgb: 236, 72, 153;
+      --accent: #ec4899;
+      --accent-light: #f472b6;
+      --accent-dark: #db2777;
+      --page-bg: #190910;
+      --panel-bg: 38, 15, 29;
+      --panel-deep: #0d0508;
+      --accent-gradient: linear-gradient(135deg, #ec4899 0%, #9333ea 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #f472b6 0%, #a855f7 100%);
+    }
+    body[data-theme="mono"] {
+      --accent-rgb: 203, 213, 225;
+      --accent: #cbd5e1;
+      --accent-light: #f1f5f9;
+      --accent-dark: #94a3b8;
+      --page-bg: #090909;
+      --panel-bg: 24, 24, 24;
+      --panel-deep: #050505;
+      --accent-gradient: linear-gradient(135deg, #64748b 0%, #334155 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #94a3b8 0%, #475569 100%);
+    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #0b0d14;
+      background-color: var(--page-bg);
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
+      transition: background-color 0.35s ease;
     }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
     #bgVideo {
@@ -29,33 +162,114 @@
       z-index: -10;
     }
     .glass-card {
-      background: rgba(16, 18, 27, 0.78);
+      background: rgba(var(--panel-bg), 0.78);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
+    @keyframes page-slide-in-left {
+      from { opacity: 0; transform: translateX(-28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes page-slide-in-right {
+      from { opacity: 0; transform: translateX(28px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .page-slide-in-left { animation: page-slide-in-left 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .page-slide-in-right { animation: page-slide-in-right 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (prefers-reduced-motion: reduce) {
+      .page-slide-in-left, .page-slide-in-right { animation-duration: 1ms; }
+    }
     .nav-pill {
-      background: rgba(16, 18, 27, 0.78);
+      background: rgba(var(--panel-bg), 0.78);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
     .emerald-active {
-      background: linear-gradient(135deg, #00a878 0%, #009168 100%);
-      box-shadow: 0 4px 16px rgba(0, 168, 120, 0.35);
+      background: var(--accent-gradient);
+      box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.35);
     }
     .emerald-active:hover {
-      background: linear-gradient(135deg, #00ba86 0%, #00a275 100%);
-      box-shadow: 0 6px 20px rgba(0, 186, 134, 0.45);
+      background: var(--accent-gradient-hover);
+      box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.45);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #10121b; }
-    ::-webkit-scrollbar-thumb { background: rgba(0, 168, 120, 0.45); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00a878; }
+    ::-webkit-scrollbar-track { background: var(--panel-deep); }
+    ::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    .text-emerald-400, .text-emerald-300 { color: var(--accent-light) !important; }
+    .border-emerald-500\/30, .border-emerald-500\/35, .focus\:border-emerald-400\/70:focus,
+    .focus\:border-emerald-400\/60:focus { border-color: rgba(var(--accent-rgb), 0.55) !important; }
+    .bg-emerald-500\/15 { background-color: rgba(var(--accent-rgb), 0.15) !important; }
+    .bg-emerald-500\/25 { background-color: rgba(var(--accent-rgb), 0.25) !important; }
+    .bg-emerald-600\/20 { background-color: rgba(var(--accent-rgb), 0.20) !important; }
+    .bg-emerald-600\/35, .bg-emerald-600\/30 { background-color: rgba(var(--accent-rgb), 0.35) !important; }
+    .theme-fab {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 60;
+      background: rgba(var(--panel-bg), 0.92);
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      color: var(--accent-light);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    #themeMenu {
+      position: fixed;
+      top: 58px;
+      right: 14px;
+      z-index: 59;
+      width: 220px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+      background: rgba(var(--panel-bg), 0.96);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: 16px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+    }
+    #themeMenu.hidden { display: none; }
+    #themeMenu button {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    #themeMenu button:hover { background: rgba(255, 255, 255, 0.10); }
+    #themeMenu .theme-close {
+      grid-column: 1 / -1;
+      justify-content: center;
+      min-height: 30px;
+      color: var(--accent-light);
+    }
+    .theme-swatch {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 md:p-6 relative overflow-x-hidden">
+<body data-theme="violet" class="text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 md:p-6 relative overflow-x-hidden">
+
+  <button type="button" id="themeToggle" onclick="toggleThemeMenu()" class="theme-fab px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 backdrop-blur-md transition" title="Pilih tema">
+    <i class="fa-solid fa-palette"></i>
+    <span id="themeName">Violet</span>
+    <i class="fa-solid fa-chevron-down text-[9px]"></i>
+  </button>
+  <div id="themeMenu" class="hidden"></div>
 
   <video id="bgVideo" autoplay muted loop playsinline class="hidden">
     <source id="videoSource" src="" type="video/mp4">
@@ -138,11 +352,6 @@
 
       <div id="statusBox" class="hidden p-3 rounded-xl text-xs flex items-center gap-2.5 font-medium border bg-[#090b12]"></div>
 
-      <button type="button" id="sendBtn" onclick="processAndShowResult()"
-        class="w-full emerald-active active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-2xl transition-all flex items-center justify-center gap-2.5 text-sm">
-        <i class="fa-solid fa-paper-plane"></i>
-        <span id="btnText">Kirim Transaksi</span>
-      </button>
     </div>
 
     <div id="page-cekgrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
@@ -472,9 +681,84 @@
       });
     });
 
+    const THEMES = [
+      { id: 'violet', label: 'Violet', color: '#8b5cf6' },
+      { id: 'ocean', label: 'Ocean', color: '#0ea5e9' },
+      { id: 'emerald', label: 'Emerald', color: '#10b981' },
+      { id: 'sunset', label: 'Sunset', color: '#f97316' },
+      { id: 'rose', label: 'Rose', color: '#f43f5e' },
+      { id: 'amber', label: 'Amber', color: '#f59e0b' },
+      { id: 'lime', label: 'Lime', color: '#84cc16' },
+      { id: 'cyan', label: 'Cyan', color: '#06b6d4' },
+      { id: 'indigo', label: 'Indigo', color: '#6366f1' },
+      { id: 'pink', label: 'Pink', color: '#ec4899' },
+      { id: 'mono', label: 'Monochrome', color: '#94a3b8' }
+    ];
+
+    function applyTheme(themeId) {
+      const theme = THEMES.find(item => item.id === themeId) || THEMES[0];
+      document.body.dataset.theme = theme.id;
+      const themeName = document.getElementById('themeName');
+      if (themeName) themeName.textContent = theme.label;
+      try { localStorage.setItem('appTheme', theme.id); } catch (e) {}
+      document.querySelectorAll('#themeMenu button').forEach(button => {
+        button.style.outline = button.dataset.theme === theme.id ? '2px solid var(--accent-light)' : 'none';
+      });
+    }
+
+    function buildThemeMenu() {
+      const menu = document.getElementById('themeMenu');
+      if (!menu) return;
+      menu.innerHTML = `<button type="button" class="theme-close" onclick="closeThemeMenu()">
+          <i class="fa-solid fa-xmark"></i>
+          <span>Tutup menu</span>
+        </button>` + THEMES.map(theme =>
+        `<button type="button" data-theme="${theme.id}" onclick="selectTheme('${theme.id}')">
+          <span class="theme-swatch" style="background:${theme.color}"></span>
+          <span>${theme.label}</span>
+        </button>`
+      ).join('');
+    }
+
+    window.toggleThemeMenu = function() {
+      const menu = document.getElementById('themeMenu');
+      if (menu) menu.classList.toggle('hidden');
+    };
+
+    window.closeThemeMenu = function() {
+      const menu = document.getElementById('themeMenu');
+      if (menu) menu.classList.add('hidden');
+    };
+
+    window.selectTheme = function(themeId) {
+      applyTheme(themeId);
+      closeThemeMenu();
+    };
+
+    let savedTheme = 'violet';
+    try { savedTheme = localStorage.getItem('appTheme') || 'violet'; } catch (e) {}
+    applyTheme(savedTheme);
+
     function initApp() {
+      buildThemeMenu();
+      applyTheme(savedTheme);
+      document.addEventListener('click', function(event) {
+        const menu = document.getElementById('themeMenu');
+        const toggle = document.getElementById('themeToggle');
+        if (menu && toggle && !menu.contains(event.target) && !toggle.contains(event.target)) {
+          menu.classList.add('hidden');
+        }
+      });
       const inp = document.getElementById('inputText');
-      if (inp) inp.addEventListener('input', updateCharCount);
+      if (inp) {
+        inp.addEventListener('input', updateCharCount);
+        inp.addEventListener('paste', function() {
+          setTimeout(function() {
+            updateCharCount();
+            if (inp.value.trim()) processAndShowResult();
+          }, 0);
+        });
+      }
       const tot = document.getElementById('totalCustomGroups');
       if (tot) tot.textContent = Object.keys(CUSTOM_WEB_GROUPS).length;
       loadSavedBackground();
@@ -490,9 +774,15 @@
     }
 
     window.switchMainPage = function(page) {
-      const pageTx = document.getElementById('page-transaksi');
-      const pageGrup = document.getElementById('page-cekgrup');
-      const pageNamaGrup = document.getElementById('page-ceknamagrup');
+      const pages = [
+        { id: 'transaksi', element: document.getElementById('page-transaksi') },
+        { id: 'cekgrup', element: document.getElementById('page-cekgrup') },
+        { id: 'ceknamagrup', element: document.getElementById('page-ceknamagrup') }
+      ];
+      const currentIndex = pages.findIndex(item => item.element && !item.element.classList.contains('hidden'));
+      const targetIndex = pages.findIndex(item => item.id === page);
+      const resolvedTargetIndex = targetIndex >= 0 ? targetIndex : 2;
+      const targetPage = pages[resolvedTargetIndex];
       const navTx = document.getElementById('nav-transaksi');
       const navGrup = document.getElementById('nav-cekgrup');
       const navNamaGrup = document.getElementById('nav-ceknamagrup');
@@ -500,26 +790,33 @@
       const activeClass = "flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 emerald-active text-white";
       const inactiveClass = "flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm transition flex items-center justify-center gap-2 text-slate-300 hover:text-white hover:bg-white/5";
 
-      if (pageTx) pageTx.classList.add('hidden');
-      if (pageGrup) pageGrup.classList.add('hidden');
-      if (pageNamaGrup) pageNamaGrup.classList.add('hidden');
+      pages.forEach(item => {
+        if (!item.element) return;
+        item.element.classList.add('hidden');
+        item.element.classList.remove('page-slide-in-left', 'page-slide-in-right');
+      });
       if (navTx) navTx.className = inactiveClass;
       if (navGrup) navGrup.className = inactiveClass;
       if (navNamaGrup) navNamaGrup.className = inactiveClass;
 
-      if (page === 'transaksi') {
-        if (pageTx) pageTx.classList.remove('hidden');
+      if (targetPage.id === 'transaksi') {
+        if (targetPage.element) targetPage.element.classList.remove('hidden');
         if (navTx) navTx.className = activeClass;
-      } else if (page === 'cekgrup') {
-        if (pageGrup) pageGrup.classList.remove('hidden');
+      } else if (targetPage.id === 'cekgrup') {
+        if (targetPage.element) targetPage.element.classList.remove('hidden');
         if (navGrup) navGrup.className = activeClass;
         const s = document.getElementById('webSearchInput');
         if (s) s.focus();
       } else {
-        if (pageNamaGrup) pageNamaGrup.classList.remove('hidden');
+        if (targetPage.element) targetPage.element.classList.remove('hidden');
         if (navNamaGrup) navNamaGrup.className = activeClass;
         const c = document.getElementById('customWebSearchInput');
         if (c) c.focus();
+      }
+
+      if (targetPage.element && currentIndex !== resolvedTargetIndex) {
+        const animationClass = resolvedTargetIndex > currentIndex ? 'page-slide-in-right' : 'page-slide-in-left';
+        targetPage.element.classList.add(animationClass);
       }
     };
 
@@ -1112,7 +1409,8 @@
         const text = await navigator.clipboard.readText();
         document.getElementById('inputText').value = text;
         updateCharCount();
-        showStatus('Teks berhasil ditempel dari clipboard!', 'info');
+        if (text.trim()) processAndShowResult();
+        else showStatus('Clipboard kosong. Salin data transaksi terlebih dahulu.', 'error');
       } catch (err) { alert('Gagal membaca clipboard.'); }
     }
 
