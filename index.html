@@ -767,6 +767,35 @@
       loadShiftSchedulesFromSupabase();
     }
 
+    // === AUTO-SYNC BRIDGE LOKAL (PORT 5002) ===
+    const LOCAL_BRIDGE_URL = 'http://127.0.0.1:5002';
+    let lastReceivedTransferId = null;
+
+    function applyIncomingTransferText(rawText) {
+      const inp = document.getElementById('inputText');
+      if (!inp || !rawText || !rawText.trim()) return;
+      inp.value = rawText;
+      updateCharCount();
+      processAndShowResult();
+    }
+
+    async function pollLocalBridge() {
+      try {
+        const res = await fetch(`${LOCAL_BRIDGE_URL}/latest-transfer`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.rawText && data.id && data.id !== lastReceivedTransferId) {
+          lastReceivedTransferId = data.id;
+          applyIncomingTransferText(data.rawText);
+        }
+      } catch (_) {
+        // Bridge 5002 belum dijalankan di PC ini; abaikan diam-diam
+      }
+    }
+
+    setInterval(pollLocalBridge, 1000);
+    // === END AUTO-SYNC BRIDGE LOKAL ===
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initApp);
     } else {
