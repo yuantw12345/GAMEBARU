@@ -1829,6 +1829,39 @@
         }
         if (!bankVal) bankVal = '-';
 
+        let infoBankVal = String(meta.infoBank || '').trim();
+        if (!infoBankVal || infoBankVal === '-') {
+          const infoIdx = lines.findIndex(l => l.toLowerCase() === 'informasi bank');
+          if (infoIdx !== -1 && lines[infoIdx + 1] && lines[infoIdx + 1] !== '-') {
+            infoBankVal = lines[infoIdx + 1].trim();
+          }
+        }
+        if (!infoBankVal) infoBankVal = '-';
+
+        const cleanBankUpper = bankVal.toUpperCase().replace(/\s+/g, ' ').trim();
+        let bankFormattedA2 = cleanBankUpper;
+        if (infoBankVal && infoBankVal !== '-') {
+          const parts = infoBankVal.split(/\s+/);
+          let namaRek = '';
+          let noRek = '';
+          if (parts.length >= 2 && /^\d{5,}$/.test(parts[parts.length - 1])) {
+            noRek = parts[parts.length - 1];
+            namaRek = parts.slice(0, -1).join(' ').trim();
+          } else {
+            const m = infoBankVal.match(/^(.*?)\s*(\d{5,})$/);
+            if (m) {
+              namaRek = m[1].trim();
+              noRek = m[2].trim();
+            } else {
+              namaRek = infoBankVal.trim();
+            }
+          }
+          const tupleParts = [namaRek, noRek, cleanBankUpper].filter(Boolean);
+          if (tupleParts.length > 0) {
+            bankFormattedA2 = `(${tupleParts.join('/')})`;
+          }
+        }
+
         const nomWdStr = nominalWD.toLocaleString("en-US");
         const maxWinStr = maxKemenangan.toLocaleString("en-US");
         const depoLastStr = depositTerakhir.toLocaleString("en-US");
@@ -1854,7 +1887,7 @@ Sudah di check dan sah, boleh di format ka ?`;
 
 ID : ${username}
 WEB : ${web}
-BANK : ${bankVal}
+BANK : ${bankFormattedA2}
 DEPOSIT TERAKHIR : ${depoLastStr}
 TOTAL DEPOSIT SELAMA MAIN : 
 NOMINAL WD : ${nomWdStr}
@@ -2263,14 +2296,14 @@ LINK KEMENANGAN :`;
       el.innerHTML = `<i class="fa-solid fa-circle text-[7px] ${dotClass}"></i> Bridge: ${p5002} &bull; ${p5001}`;
     }
 
-    function applyIncomingTransferText(rawText, portNum, bankInfo = '') {
+    function applyIncomingTransferText(rawText, portNum, bankInfo = '', infoBank = '') {
       const inp = document.getElementById('inputText');
       if (!inp || !rawText || !rawText.trim()) return;
       // Langsung timpa pop-up kendala WD jika ada kiriman copy/transfer terbaru dari port manapun
       hideKendalaModalImmediate();
       inp.value = rawText;
       updateCharCount();
-      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo });
+      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo, infoBank: infoBank });
     }
 
     function computeIncomingSignature(json, payload) {
@@ -2333,9 +2366,14 @@ LINK KEMENANGAN :`;
           payload.bank ||
           ''
         ).trim();
+        const infoBank = String(
+          json.informasiBank ||
+          payload.informasiBank ||
+          ''
+        ).trim();
 
         if (isCopyTransfer && rawText) {
-          applyIncomingTransferText(rawText, bridge.port, bankInfo);
+          applyIncomingTransferText(rawText, bridge.port, bankInfo, infoBank);
           return;
         }
 
