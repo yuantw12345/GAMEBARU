@@ -260,7 +260,7 @@
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
-      .settings-fab {
+    .settings-fab {
       position: fixed;
       top: 14px;
       left: 14px;
@@ -508,9 +508,12 @@
           <div class="p-2 bg-emerald-500/15 text-emerald-400 rounded-xl border border-emerald-500/30">
             <i class="fa-solid fa-file-lines text-base"></i>
           </div>
-          <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">
-            Hasil Format Pesanan (<span id="modalTabTitle" class="text-emerald-400">ALL GRUP</span>)
-          </h2>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">
+              Hasil Format Pesanan (<span id="modalTabTitle" class="text-emerald-400">ALL GRUP</span>)
+            </h2>
+            <div id="resultSourceBadge" class="text-[11px] text-slate-400 font-mono-code mt-0.5">Port Aktif: -</div>
+          </div>
         </div>
         <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition">
           <i class="fa-solid fa-xmark text-lg"></i>
@@ -558,7 +561,7 @@
     </div>
   </div>
 
-  <!-- Pop-up Modal Kendala WD (Bridge Port 5002) -->
+  <!-- Pop-up Modal Kendala WD (Multi-Port Override Bridge) -->
   <div id="kendalaModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
     <div id="kendalaModalContent" class="glass-card rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#090b12]">
@@ -568,7 +571,7 @@
           </div>
           <div>
             <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">
-              Format Kendala WD <span class="text-emerald-400 font-mono-code text-xs">(Port 5002)</span>
+              Format Kendala WD <span id="kendalaPortTitleBadge" class="text-emerald-400 font-mono-code text-xs">(Port 5002)</span>
             </h2>
             <div id="kendalaMetaBadge" class="text-[11px] text-slate-400 font-mono-code mt-0.5">Menunggu data dari bridge...</div>
           </div>
@@ -582,7 +585,6 @@
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <label for="kendalaJenisSelect" class="text-xs font-bold text-slate-200">Pilih Jenis Format:</label>
           <div class="flex flex-wrap items-center gap-3">
-
             <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
               class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
               <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
@@ -643,7 +645,7 @@
 
       <div class="px-6 py-4 border-t border-white/10 bg-[#090b12] flex items-center justify-between gap-2">
         <span id="bridge5002Status" class="text-[11px] font-mono-code text-slate-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle text-[7px] text-slate-500"></i> Bridge 5002: Menghubungkan...
+          <i class="fa-solid fa-circle text-[7px] text-slate-500"></i> Bridge 5002 &amp; 5001: Menghubungkan...
         </span>
         <div class="flex items-center gap-2">
           <button type="button" onclick="resetKendalaModal()" class="px-4 py-2 bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-500/30 text-xs font-semibold rounded-xl transition">Reset</button>
@@ -960,7 +962,7 @@
         inp.addEventListener('paste', function() {
           setTimeout(function() {
             updateCharCount();
-            if (inp.value.trim()) processAndShowResult();
+            if (inp.value.trim()) processAndShowResult({ sourcePort: 'MANUAL' });
           }, 0);
         });
       }
@@ -1615,12 +1617,12 @@
         const text = await navigator.clipboard.readText();
         document.getElementById('inputText').value = text;
         updateCharCount();
-        if (text.trim()) processAndShowResult();
+        if (text.trim()) processAndShowResult({ sourcePort: 'MANUAL' });
         else showStatus('Clipboard kosong. Salin data transaksi terlebih dahulu.', 'error');
       } catch (err) { alert('Gagal membaca clipboard.'); }
     }
 
-    function processAndShowResult() {
+    function processAndShowResult(meta = {}) {
       const rawText = document.getElementById('inputText').value;
       if (!rawText.trim()) {
         showStatus('Isi teks terlebih dahulu!', 'error');
@@ -1835,7 +1837,8 @@ LINK KEMENANGAN :`;
           isiA3: isiA3,
           tampilA3: tampilA3,
           isiA2: isiA2,
-          tampilA2: tampilA2
+          tampilA2: tampilA2,
+          sourcePort: meta.sourcePort || 'MANUAL'
         });
 
         openModal();
@@ -1849,6 +1852,8 @@ LINK KEMENANGAN :`;
 
     function displayFormatResult(data) {
       document.getElementById('modalTabTitle').textContent = currentTab;
+      const badge = document.getElementById('resultSourceBadge');
+      if (badge) badge.textContent = `Port Aktif: ${data.sourcePort || 'MANUAL'} (Kiriman Terbaru)`;
       document.getElementById('boxA1').value = data.isiA1 || '-';
 
       const wrapA3 = document.getElementById('wrapperA3');
@@ -1930,10 +1935,16 @@ LINK KEMENANGAN :`;
       box.innerHTML = `${icon} <span class="text-slate-200">${msg}</span>`;
     }
 
-    // === BRIDGE 5002 & POP-UP KENDALA WD ===
-    const LOCAL_BRIDGE_URL = 'http://127.0.0.1:5002';
+    // === MULTI-PORT BRIDGE (5002 & 5001) + ALWAYS OVERWRITE LATEST POPUP ===
+    const BRIDGE_PORTS = [
+      { port: 5002, url: 'http://127.0.0.1:5002' },
+      { port: 5001, url: 'http://127.0.0.1:5001' }
+    ];
+
     let kendalaPayload = {};
-    let lastReceivedTransferId = null;
+    const lastSeenByPort = { 5002: null, 5001: null };
+    const portOnlineState = { 5002: false, 5001: false };
+    let activePortLabel = 'Port 5002';
     let userPickedKendala = false;
     let userPickedFooter = false;
 
@@ -2105,6 +2116,11 @@ LINK KEMENANGAN :`;
         if (box) box.value = lines.join('\n');
       }
 
+      const portTitleBadge = document.getElementById('kendalaPortTitleBadge');
+      if (portTitleBadge) {
+        portTitleBadge.textContent = `(${activePortLabel})`;
+      }
+
       const titleEl = document.getElementById('kendalaResultTitle');
       if (titleEl) {
         titleEl.textContent = `Hasil Format ${jenisFormat.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}:`;
@@ -2113,7 +2129,7 @@ LINK KEMENANGAN :`;
       const meta = document.getElementById('kendalaMetaBadge');
       if (meta) {
         const badgeId = jenisFormat === 'KENDALA WD' ? kendalaUserId : userId;
-        meta.textContent = `WEB: ${web} • GRUP: ${grup} • ID: ${badgeId}`;
+        meta.textContent = `WEB: ${web} • GRUP: ${grup} • ID: ${badgeId} • ${activePortLabel}`;
       }
     }
 
@@ -2125,7 +2141,27 @@ LINK KEMENANGAN :`;
       return '';
     }
 
-    function openKendalaModal(payload) {
+    function hideResultModalImmediate() {
+      const modal = document.getElementById('resultModal');
+      const content = document.getElementById('modalContent');
+      if (!modal || !content) return;
+      modal.classList.add('hidden', 'opacity-0');
+      content.classList.add('scale-95');
+    }
+
+    function hideKendalaModalImmediate() {
+      const modal = document.getElementById('kendalaModal');
+      const content = document.getElementById('kendalaModalContent');
+      if (!modal || !content) return;
+      modal.classList.add('hidden', 'opacity-0');
+      content.classList.add('scale-95');
+    }
+
+    function openKendalaModal(payload, portNum) {
+      // Langsung timpa pop-up format transaksi jika ada kiriman kendala WD terbaru
+      hideResultModalImmediate();
+
+      activePortLabel = portNum ? `Port ${portNum}` : 'Bridge';
       kendalaPayload = payload && typeof payload === 'object' ? payload : {};
       userPickedKendala = false;
       userPickedFooter = false;
@@ -2149,10 +2185,10 @@ LINK KEMENANGAN :`;
       const content = document.getElementById('kendalaModalContent');
       if (modal && content) {
         modal.classList.remove('hidden');
-        setTimeout(() => {
+        requestAnimationFrame(() => {
           modal.classList.remove('opacity-0');
           content.classList.remove('scale-95');
-        }, 10);
+        });
       }
     }
 
@@ -2162,7 +2198,7 @@ LINK KEMENANGAN :`;
       if (!modal || !content) return;
       modal.classList.add('opacity-0');
       content.classList.add('scale-95');
-      setTimeout(() => modal.classList.add('hidden'), 300);
+      setTimeout(() => modal.classList.add('hidden'), 250);
     }
 
     function resetKendalaModal() {
@@ -2182,64 +2218,105 @@ LINK KEMENANGAN :`;
       copyToClipboard('kendalaOutputBox', 'toastKendala');
     }
 
-    function setBridgeStatus(connected) {
+    function refreshBridgeStatusBadge() {
       const el = document.getElementById('bridge5002Status');
       if (!el) return;
-      if (connected) {
-        el.innerHTML = '<i class="fa-solid fa-circle text-[7px] text-emerald-400"></i> Bridge 5002: Terhubung';
-      } else {
-        el.innerHTML = '<i class="fa-solid fa-circle text-[7px] text-rose-400"></i> Bridge 5002: Offline';
-      }
+      const p5002 = portOnlineState[5002] ? '5002 OK' : '5002 OFF';
+      const p5001 = portOnlineState[5001] ? '5001 OK' : '5001 OFF';
+      const anyOnline = portOnlineState[5002] || portOnlineState[5001];
+      const dotClass = anyOnline ? 'text-emerald-400' : 'text-rose-400';
+      el.innerHTML = `<i class="fa-solid fa-circle text-[7px] ${dotClass}"></i> Bridge: ${p5002} &bull; ${p5001}`;
     }
 
-    function applyIncomingTransferText(rawText) {
+    function applyIncomingTransferText(rawText, portNum) {
       const inp = document.getElementById('inputText');
       if (!inp || !rawText || !rawText.trim()) return;
+      // Langsung timpa pop-up kendala WD jika ada kiriman copy/transfer terbaru dari port manapun
+      hideKendalaModalImmediate();
       inp.value = rawText;
       updateCharCount();
-      processAndShowResult();
+      processAndShowResult({ sourcePort: `Port ${portNum}` });
     }
 
-    async function pollLocalBridge() {
+    function computeIncomingSignature(json, payload) {
+      const idPart = json && json.id != null ? String(json.id) : '';
+      const tsPart = json && (json.timestamp || json.updated_at || json.received_at) ? String(json.timestamp || json.updated_at || json.received_at) : '';
+      const rawPart = json && json.rawText ? String(json.rawText).slice(0, 120) : '';
+      const dataPart = payload ? JSON.stringify({
+        mode: payload.mode,
+        jenisFormat: payload.jenisFormat,
+        web: payload.web,
+        username: payload.username,
+        userId: payload.userId,
+        nomorTransaksi: payload.nomorTransaksi,
+        nominal: payload.nominal,
+        source: payload.source,
+        type: payload.type
+      }) : '';
+      return `${idPart}|${tsPart}|${rawPart}|${dataPart}`;
+    }
+
+    async function pollSingleBridgePort(bridge) {
       try {
-        const res = await fetch(`${LOCAL_BRIDGE_URL}/latest-transfer`, { cache: 'no-store' });
+        const res = await fetch(`${bridge.url}/latest-transfer`, { cache: 'no-store' });
         if (!res.ok) {
-          setBridgeStatus(false);
+          portOnlineState[bridge.port] = false;
+          refreshBridgeStatusBadge();
           return;
         }
-        setBridgeStatus(true);
+        portOnlineState[bridge.port] = true;
+        refreshBridgeStatusBadge();
+
         const json = await res.json();
-        if (!json || !json.id || json.id === lastReceivedTransferId) return;
-        lastReceivedTransferId = json.id;
+        if (!json || typeof json !== 'object') return;
 
         const payload = json.data && typeof json.data === 'object' ? json.data : json;
-        const isKendala =
+        const sig = computeIncomingSignature(json, payload);
+        if (!sig || sig === lastSeenByPort[bridge.port]) return;
+        lastSeenByPort[bridge.port] = sig;
+
+        const rawText = typeof json.rawText === 'string' && json.rawText.trim()
+          ? json.rawText
+          : (typeof payload.rawText === 'string' && payload.rawText.trim() ? payload.rawText : '');
+
+        const isExplicitKendala =
           payload.source === 'kendala_wd' ||
           payload.type === 'kendala_wd' ||
           json.source === 'kendala_wd' ||
           json.type === 'kendala_wd' ||
-          Boolean(payload.username || payload.userId || payload.noRekening || payload.nominal);
+          payload.fromTampermonkey === true ||
+          payload.isKendala === true;
 
-        if (isKendala) {
-          const triggeredByTampermonkey =
-            payload.source === 'kendala_wd' ||
-            payload.type === 'kendala_wd' ||
-            json.source === 'kendala_wd' ||
-            json.type === 'kendala_wd' ||
-            payload.fromTampermonkey === true ||
-            payload.isKendala === true;
-          openKendalaModal({ ...payload, fromTampermonkey: triggeredByTampermonkey });
+        const isCopyTransfer =
+          !isExplicitKendala &&
+          (payload.source === 'cek_depo' || json.source === 'cek_depo' || Boolean(rawText));
+
+        if (isCopyTransfer && rawText) {
+          applyIncomingTransferText(rawText, bridge.port);
           return;
         }
 
-        if (json.rawText) {
-          applyIncomingTransferText(json.rawText);
+        const hasKendalaFields = Boolean(
+          payload.username || payload.userId || payload.noRekening || payload.nominal || payload.jenisFormat || payload.mode
+        );
+
+        if (isExplicitKendala || hasKendalaFields) {
+          openKendalaModal({ ...payload, fromTampermonkey: true }, bridge.port);
+          return;
+        }
+
+        if (rawText) {
+          applyIncomingTransferText(rawText, bridge.port);
         }
       } catch (_) {
-        setBridgeStatus(false);
+        portOnlineState[bridge.port] = false;
+        refreshBridgeStatusBadge();
       }
     }
 
+    async function pollAllBridgePorts() {
+      await Promise.all(BRIDGE_PORTS.map(bridge => pollSingleBridgePort(bridge)));
+    }
 
     // === PENGATURAN WEB & GRUPING (SUPABASE SYNC) ===
     const WEB_MAPPINGS_STORAGE_KEY = 'custom_web_group_mappings_v1';
@@ -2500,8 +2577,8 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       });
     }
 
-    pollLocalBridge();
-    setInterval(pollLocalBridge, 700);
+    pollAllBridgePorts();
+    setInterval(pollAllBridgePorts, 700);
   </script>
 </body>
 </html>
