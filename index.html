@@ -1795,10 +1795,36 @@
 
         const kemenanganProviderText = providerLolos.length > 0 ? providerLolos.join(" dan ") : "-";
         let bankVal = String(meta.bank || '').trim();
-        if (!bankVal) {
-          const bankIdx = lines.findIndex(l => l.toLowerCase() === 'destinasi bank');
-          if (bankIdx !== -1 && lines[bankIdx + 1] && lines[bankIdx + 1] !== '-') {
-            bankVal = lines[bankIdx + 1].trim();
+        if (!bankVal || bankVal === '-') {
+          for (let i = 0; i < lines.length; i++) {
+            const cur = lines[i].toLowerCase();
+            const isDestBank =
+              cur === 'destinasi bank' ||
+              (cur === 'destinasi' && (lines[i + 1] || '').toLowerCase() === 'bank');
+
+            if (isDestBank) {
+              const startIdx = cur === 'destinasi bank' ? i + 1 : i + 2;
+              const parts = [];
+              for (let j = startIdx; j < Math.min(startIdx + 3, lines.length); j++) {
+                const val = lines[j].trim();
+                if (!val || val === '-') break;
+                if (/^-?[\d,]+(\.\d+)?$/.test(val) || /^\d{4}-\d{2}-\d{2}/.test(val)) break;
+                parts.push(val);
+                if (/\b(bca|bni|bri|mandiri|cimb|permata|danamon|bsi|seabank|jago|dana|ovo|gopay|linkaja|shopeepay)\b/i.test(val)) {
+                  break;
+                }
+              }
+              if (parts.length > 0) {
+                bankVal = parts.join(' ').replace(/\s+/g, ' ').trim();
+                break;
+              }
+            }
+          }
+        }
+        if (!bankVal || bankVal === '-') {
+          const bankMatch = rawText.match(/\b(?:BANK\s+)?(BCA|BNI|BRI|MANDIRI|CIMB(?:\s+NIAGA)?|PERMATA|DANAMON|BSI|SEABANK|JAGO|DANA|OVO|GOPAY|LINKAJA|SHOPEEPAY)\b/i);
+          if (bankMatch) {
+            bankVal = bankMatch[0].toUpperCase().replace(/\s+/g, ' ').trim();
           }
         }
         if (!bankVal) bankVal = '-';
@@ -1820,7 +1846,7 @@ ${penutupA7}`;
         const isiA3 = `WEB : ${web}
 USERNAME : ${username}
 NOMINAL WD : ${nomWdStr}
-BANK : ${bankVal}
+BANK : ${bankVal.toUpperCase()}
 
 Sudah di check dan sah, boleh di format ka ?`;
 
