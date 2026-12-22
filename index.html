@@ -1892,6 +1892,19 @@ Sudah di check dan sah, boleh di format ka ?`;
           totalDepoVal = Number(totalDepoVal).toLocaleString("en-US");
         }
 
+        let sisaSaldoVal = String(
+          meta.sisaSaldoDompetUtama ||
+          meta.dompetUtama ||
+          ''
+        ).replace(/[^\d,]/g, '').trim();
+        if (!sisaSaldoVal) {
+          const ssMatch = rawText.match(/(?:Sisa\s*Saldo\s*Dompet\s*Utama|Dompet\s*Utama)\s*:?\s*([\d,]+)/i);
+          if (ssMatch) sisaSaldoVal = ssMatch[1].trim();
+        }
+        if (sisaSaldoVal && /^\d+$/.test(sisaSaldoVal)) {
+          sisaSaldoVal = Number(sisaSaldoVal).toLocaleString("en-US");
+        }
+
         const isiA2 = `FORMAT WD DI ATAS 100JT
 
 ID : ${username}
@@ -1900,6 +1913,7 @@ BANK : ${bankFormattedA2}
 DEPOSIT TERAKHIR : ${depoLastStr}
 TOTAL DEPOSIT SELAMA MAIN : ${totalDepoVal}
 NOMINAL WD : ${nomWdStr}
+SISA SALDO DOMPET UTAMA : ${sisaSaldoVal}
 KEMENANGAN : ${maxWinStr}
 Kemenangan Provider : ${kemenanganProviderText}
 LINK KEMENANGAN :`;
@@ -2078,9 +2092,21 @@ LINK KEMENANGAN :`;
       return String(raw || '').replace(/\(keterangan\)/gi, '').trim();
     }
 
+    function extractDompetUtamaFromRawText(rawText) {
+      if (!rawText) return '';
+      const m = String(rawText).match(/Dompet\s*Utama\s*:?\s*([\d,]+)/i);
+      return m ? m[1].trim() : '';
+    }
+
     function buildPaymentAdminBlock(d, web, userId, bank) {
       const username = String(d.username || '-').trim() || '-';
-      const dompet = String(d.dompet_utama || d.dompetUtama || '000').trim() || '000';
+      const rawDompet = String(
+        d.dompetUtama ??
+        d.dompet_utama ??
+        extractDompetUtamaFromRawText(d.rawText) ??
+        '000'
+      ).trim() || '000';
+      const dompet = rawDompet.replace(/[^\d,]/g, '') || '000';
       const nama = String(d.namaRekening || d.nama || '-').trim() || '-';
       const rek = String(d.noRekening || d.rekening || '-').trim() || '-';
       const nominalRaw = d.nominalWd ?? d.nominal ?? '';
@@ -2305,14 +2331,14 @@ LINK KEMENANGAN :`;
       el.innerHTML = `<i class="fa-solid fa-circle text-[7px] ${dotClass}"></i> Bridge: ${p5002} &bull; ${p5001}`;
     }
 
-    function applyIncomingTransferText(rawText, portNum, bankInfo = '', infoBank = '', totalDeposit = '') {
+    function applyIncomingTransferText(rawText, portNum, bankInfo = '', infoBank = '', totalDeposit = '', sisaSaldoDompetUtama = '') {
       const inp = document.getElementById('inputText');
       if (!inp || !rawText || !rawText.trim()) return;
       // Langsung timpa pop-up kendala WD jika ada kiriman copy/transfer terbaru dari port manapun
       hideKendalaModalImmediate();
       inp.value = rawText;
       updateCharCount();
-      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo, infoBank: infoBank, totalDeposit: totalDeposit });
+      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo, infoBank: infoBank, totalDeposit: totalDeposit, sisaSaldoDompetUtama: sisaSaldoDompetUtama });
     }
 
     function computeIncomingSignature(json, payload) {
@@ -2327,6 +2353,7 @@ LINK KEMENANGAN :`;
         userId: payload.userId,
         nomorTransaksi: payload.nomorTransaksi,
         nominal: payload.nominal,
+        sisaSaldoDompetUtama: payload.sisaSaldoDompetUtama || payload.dompetUtama,
         source: payload.source,
         type: payload.type
       }) : '';
@@ -2385,9 +2412,20 @@ LINK KEMENANGAN :`;
           payload.totalDeposit ||
           ''
         ).trim();
+        const sisaSaldoDompetUtama = String(
+          json.sisaSaldoDompetUtama ||
+          payload.sisaSaldoDompetUtama ||
+          json.sisa_saldo_dompet_utama ||
+          payload.sisa_saldo_dompet_utama ||
+          json.dompetUtama ||
+          payload.dompetUtama ||
+          json.dompet_utama ||
+          payload.dompet_utama ||
+          ''
+        ).trim();
 
         if (isCopyTransfer && rawText) {
-          applyIncomingTransferText(rawText, bridge.port, bankInfo, infoBank, totalDeposit);
+          applyIncomingTransferText(rawText, bridge.port, bankInfo, infoBank, totalDeposit, sisaSaldoDompetUtama);
           return;
         }
 
@@ -2396,7 +2434,8 @@ LINK KEMENANGAN :`;
         );
 
         if (isExplicitKendala || hasKendalaFields) {
-          openKendalaModal({ ...payload, fromTampermonkey: true }, bridge.port);
+          const dompetUtama = String(json.dompetUtama || payload.dompetUtama || payload.dompet_utama || '').trim();
+          openKendalaModal({ ...payload, dompetUtama, rawText, fromTampermonkey: true }, bridge.port);
           return;
         }
 
