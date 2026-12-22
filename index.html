@@ -578,8 +578,8 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div id="kendalaPresetWrapper" class="hidden">
-            <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Nomor Transaksi / Preset Kendala:</label>
+          <div id="kendalaPresetWrapper">
+            <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pilihan Keterangan / Preset Kendala:</label>
             <select id="kendalaSelect" onchange="onKendalaSelectChange()"
               class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-slate-100 outline-none">
               <option value="">-- Kosongkan / Pilih Kendala --</option>
@@ -1903,7 +1903,7 @@ LINK KEMENANGAN :`;
       const wrap = document.getElementById('kendalaPresetWrapper');
       const sel = document.getElementById('kendalaSelect');
       if (!wrap || !sel) return;
-      const showPreset = jenisFormat === 'KENDALA WD' || isKendalaFromTampermonkey(d);
+      const showPreset = jenisFormat === 'KENDALA WD' || jenisFormat === 'SUBMIT LIMIT' || isKendalaFromTampermonkey(d);
       wrap.classList.toggle('hidden', !showPreset);
       if (!showPreset) {
         sel.value = '';
@@ -1943,7 +1943,7 @@ LINK KEMENANGAN :`;
         const nominalRaw = d.nominalWd ?? d.nominal ?? '';
         const nominalFmt = String(nominalRaw).trim().toLowerCase().startsWith('rp')
           ? String(nominalRaw).trim()
-          : (formatNominalId(nominalRaw) || '-');
+          : (formatNominalId(nominalRaw) || 'Rp. ');
         const noTransaksi = String(
           d.nomorTransaksi || d.noTransaksi || d.transaksiId || d.idTransaksi || '-'
         ).trim() || '-';
@@ -1980,8 +1980,22 @@ LINK KEMENANGAN :`;
       }
     }
 
+    function mapModeToJenisFormat(d) {
+      const raw = String(d?.jenisFormat || d?.mode || '').trim().toLowerCase();
+      if (raw === 'payment_admin' || raw === 'payment admin') return 'PAYMENT ADMIN';
+      if (raw === 'kendala_wd' || raw === 'kendala wd') return 'KENDALA WD';
+      if (raw === 'submit_limit' || raw === 'submit limit') return 'SUBMIT LIMIT';
+      return '';
+    }
+
     function openKendalaModal(payload) {
       kendalaPayload = payload && typeof payload === 'object' ? payload : {};
+      const jenisSel = document.getElementById('kendalaJenisSelect');
+      const mappedJenis = mapModeToJenisFormat(kendalaPayload);
+      if (jenisSel && mappedJenis) {
+        jenisSel.value = mappedJenis;
+      }
+
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
       if (sel) sel.value = '';
