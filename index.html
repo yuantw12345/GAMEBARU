@@ -351,6 +351,7 @@
       </div>
 
       <div id="statusBox" class="hidden p-3 rounded-xl text-xs flex items-center gap-2.5 font-medium border bg-[#090b12]"></div>
+
     </div>
 
     <div id="page-cekgrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
@@ -565,16 +566,18 @@
       <div class="p-6 space-y-4 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <label for="kendalaJenisSelect" class="text-xs font-bold text-slate-200">Pilih Jenis Format:</label>
-          <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
-            class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
-            <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
-            <option value="KENDALA WD">KENDALA WD</option>
-            <option value="PAYMENT ADMIN">PAYMENT ADMIN</option>
-          </select>
+          <div class="flex flex-wrap items-center gap-3">
+
+            <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
+              class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
+              <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
+              <option value="KENDALA WD">KENDALA WD</option>
+              <option value="PAYMENT ADMIN">PAYMENT ADMIN</option>
+            </select>
+          </div>
         </div>
 
-        <!-- Khusus KENDALA WD: Preset & Keterangan -->
-        <div id="kendalaControlsWrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div id="kendalaControlsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div id="kendalaPresetWrapper">
             <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pilihan Keterangan / Preset Kendala:</label>
             <select id="kendalaSelect" onchange="onKendalaSelectChange()"
@@ -591,7 +594,7 @@
               <option value="CUT OFF BANK">CUT OFF BANK</option>
             </select>
           </div>
-          <div>
+          <div id="kendalaReasonWrapper">
             <label for="kendalaReasonInput" class="block text-[11px] font-bold text-slate-300 mb-1">Keterangan:</label>
             <input id="kendalaReasonInput" type="text" oninput="onKendalaManualInput()"
               placeholder="Masukkan keterangan..."
@@ -599,15 +602,14 @@
           </div>
         </div>
 
-        <!-- Khusus SUBMIT LIMIT: 3 Pilihan Kata-Kata -->
-        <div id="submitLimitFooterWrapper">
+        <div id="kendalaFooterWrapper">
           <label for="kendalaFooterSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pemilihan Kata-Kata (Bawah Format):</label>
-          <select id="kendalaFooterSelect" onchange="renderKendalaFormat()"
+          <select id="kendalaFooterSelect" onchange="onKendalaFooterChange()"
             class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
             <option value="" selected>-- Pilih Kata-Kata (Opsional) --</option>
             <option value="Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏">Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏</option>
             <option value="Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk PEMBAYARAN ADMIN sudah di bayarkan. Terimakasih🙏🏻">Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk PEMBAYARAN ADMIN sudah di bayarkan. Terimakasih🙏🏻</option>
-            <option value="Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk WD sudah di cek dan sah dan sudah di proses MANUAL ya pak/bu terimakasih🙏🏻">Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk WD sudah di cek dan sah dan sudah di proses MANUAL ya pak/bu terimakasih🙏🏻</option>
+            <option value="Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk  WD sudah di cek dan sah dan sudah di proses MANUAL ya pak/bu terimakasih🙏🏻">Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk  WD sudah di cek dan sah dan sudah di proses MANUAL ya pak/bu terimakasih🙏🏻</option>
           </select>
         </div>
 
@@ -642,42 +644,10 @@
 
     let client = null;
     let bgChannel = null;
-    let realtimeSupported = false;
-
-    function isRealtimeSupportedInEnv() {
-      try {
-        if (typeof WebSocket === 'undefined') return false;
-        const href = String(window.location && window.location.href || '');
-        if (href.startsWith('blob:') || href.includes('scf.usercontent.goog')) {
-          return false;
-        }
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
     try {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
-        realtimeSupported = isRealtimeSupportedInEnv();
-        client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-          realtime: {
-            params: { eventsPerSecond: 10 },
-            transport: realtimeSupported ? undefined : class NoopRealtimeTransport {
-              connect() {}
-              disconnect() {}
-              onOpen() {}
-              onClose() {}
-              onError() {}
-              onMessage() {}
-              send() { return false; }
-              readyState() { return 3; }
-            }
-          }
-        });
-        if (realtimeSupported) {
-          bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
-        }
+        client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
       }
     } catch (e) {
       console.warn('Supabase init warning:', e);
@@ -723,7 +693,7 @@
         "TAHTA77","PREMAN189"
       ],
       4: [
-        "HBO","BIGBET78","ORIN23","GASPOL189","RAJAPLAY","TEMAN69","OXIBET88","NOZA78","GURITA77",
+        "HBO9","BIGBET78","ORIN23","GASPOL189","RAJAPLAY","TEMAN69","OXIBET88","NOZA78","GURITA77",
         "SELENA88","TEPE78","GLORY97","PESONA77","PUSAKA189","DOLPIN78","ARMORBET78","ATM189","DOSIS77",
         "TINJU189","AGENDADU","RIMBA189","CITRABET77","BANTENG128","KICAU189","TANIA77","KACA189","BETA77",
         "METEOR189","NEMO189","PAMOR88","JVS88","QRIS189","AURA19","ZUMA78","HARUKA89","TAMENG78",
@@ -763,7 +733,7 @@
       "TIGER GRUP TEAM A": ["MATADOR78", "TEMAN69", "TW88", "RAJAXWIN78", "BANTENG128", "RESTU189", "ANDALAN69", "BOLAKAWAN", "QRIS189", "HOLIDAY88", "PESONA77", "SUARA89", "PELUANG77", "SEKAWAN78", "MERAK78", "MORTAL78", "GOZO78"],
       "THATA GRUP": ["FORTUNA189", "HALONA189", "DEMON189", "MIKASA189", "BASTIAN89"],
       "BLESS GRUP": ["SAKURA189", "KURAMA189", "SAMBORA77", "AKATSUKI189", "LAURA77", "KUDA189", "ANAKRAJA77", "KONOHA189"],
-      "DINA GRUP": ["HBO", "GEN189", "KAISAR189", "RATU555", "BORNEO189", "GUNDALA189", "ANAKDINA88", "PREMAN189", "TABRAK189", "SALJU189", "VIBE189", "GASPOL189", "KAPTEN189", "DINA189", "CINTA78", "RAJA189", "BISNIS189", "TEKNO189", "TINJU189", "JENDRAL189", "JAVA189", "BINTANG189", "TARUNG189", "ARWANA189", "MOMO189", "LETNAN189", "TENYOM189", "BYON189", "AMEL189"],
+      "DINA GRUP": ["HBO9", "GEN189", "KAISAR189", "RATU555", "BORNEO189", "GUNDALA189", "ANAKDINA88", "PREMAN189", "TABRAK189", "SALJU189", "VIBE189", "GASPOL189", "KAPTEN189", "DINA189", "CINTA78", "RAJA189", "BISNIS189", "TEKNO189", "TINJU189", "JENDRAL189", "JAVA189", "BINTANG189", "TARUNG189", "ARWANA189", "MOMO189", "LETNAN189", "TENYOM189", "BYON189", "AMEL189"],
       "X-MAN GRUP": ["WWB9", "RAJAALAM89", "REMI189", "SOBAT189", "VEGETA9", "KACA189", "ALAMBET", "PINALTI45", "ZAN89", "KASTIL89", "LENTERA189"],
       "ANGEL GRUP": ["ANAKBOS88", "KIARA88", "SELENA88", "KALISTA88", "PANGLIMA88", "BOSDEAL88"],
       "ARMOR GRUP": ["PASTIBET78", "ARMORBET78", "BARABET78", "MENYALA78", "LINGKARAN78", "TARGET78", "TEMPUR78", "TARING78", "VETERAN78", "ELSA78", "TUTOR78"],
@@ -1258,10 +1228,8 @@
             badge.className = "text-rose-400 font-semibold";
           }
         } else {
-          if (bgChannel && realtimeSupported) {
-            try {
-              bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
-            } catch (_) {}
+          if (bgChannel) {
+            bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
           }
           if (badge) {
             badge.textContent = "Tersimpan di Supabase ✓";
@@ -1273,7 +1241,14 @@
           btnSave.classList.add('hidden');
           document.getElementById('btnToggleEditShift').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>';
         }
-    if (bgChannel && realtimeSupported) {
+      } catch (err) {
+        console.error("Error upsert shift_schedules:", err);
+      } finally {
+        if (btnSave) btnSave.disabled = false;
+      }
+    }
+
+    if (bgChannel) {
       bgChannel.on('broadcast', { event: 'update_shift' }, ({ payload }) => {
         if (payload && payload.schedule) {
           SHIFT_SCHEDULE = payload.schedule;
@@ -1284,9 +1259,7 @@
 
       bgChannel.subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          try {
-            bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
-          } catch (_) {}
+          bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
         }
       });
 
@@ -1299,11 +1272,6 @@
           resetBackgroundLocal();
         }
       });
-    } else {
-      const badge = document.getElementById('shiftSyncBadge');
-      if (badge && client) {
-        badge.textContent = "DB Sync (No WS)";
-      }
     }
 
     function getShiftOutputText(grupNum, totalMinutes) {
@@ -1467,10 +1435,10 @@
 
       applyBackground(publicUrl, mediaType);
       localStorage.setItem('custom_app_bg', publicUrl);
-      if (bgChannel && realtimeSupported) {
-        try {
-          bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: publicUrl, mediaType: mediaType } });
-        } catch (_) {}
+      localStorage.setItem('custom_app_bg_type', mediaType);
+
+      if (bgChannel) {
+        bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: publicUrl, mediaType: mediaType } });
       }
       showStatus('Background berhasil disinkronkan & dibersihkan otomatis!', 'success');
 
@@ -1484,10 +1452,8 @@
 
     function resetAndSyncBackground() {
       resetBackgroundLocal();
-      if (bgChannel && realtimeSupported) {
-        try {
-          bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: null, mediaType: null } });
-        } catch (_) {}
+      if (bgChannel) {
+        bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: null, mediaType: null } });
       }
       showStatus('Background di-reset untuk semua perangkat.', 'info');
     }
@@ -1856,6 +1822,8 @@ LINK KEMENANGAN :`;
     const LOCAL_BRIDGE_URL = 'http://127.0.0.1:5002';
     let kendalaPayload = {};
     let lastReceivedTransferId = null;
+    let userPickedKendala = false;
+    let userPickedFooter = false;
 
     function findCustomGroupByWeb(web) {
       const clean = String(web || '').trim().toUpperCase();
@@ -1874,6 +1842,7 @@ LINK KEMENANGAN :`;
       if (sel && sel.value && man) {
         man.value = '';
       }
+      userPickedKendala = Boolean((sel && sel.value) || (man && man.value.trim()));
       renderKendalaFormat();
     }
 
@@ -1883,10 +1852,18 @@ LINK KEMENANGAN :`;
       if (man && man.value.trim() && sel) {
         sel.value = '';
       }
+      userPickedKendala = Boolean((man && man.value.trim()) || (sel && sel.value));
+      renderKendalaFormat();
+    }
+
+    function onKendalaFooterChange() {
+      const footerSel = document.getElementById('kendalaFooterSelect');
+      userPickedFooter = Boolean(footerSel && footerSel.value.trim());
       renderKendalaFormat();
     }
 
     function getSelectedKendalaText() {
+      if (!userPickedKendala) return '';
       const man = (document.getElementById('kendalaReasonInput')?.value || '').trim();
       if (man) return man.replace(/\(keterangan\)/gi, '').trim();
       const sel = (document.getElementById('kendalaSelect')?.value || '').trim();
@@ -1895,6 +1872,7 @@ LINK KEMENANGAN :`;
     }
 
     function getSelectedFooterText() {
+      if (!userPickedFooter) return '';
       const footerSel = document.getElementById('kendalaFooterSelect');
       const raw = footerSel ? footerSel.value : '';
       return String(raw || '').replace(/\(keterangan\)/gi, '').trim();
@@ -1923,25 +1901,41 @@ LINK KEMENANGAN :`;
     }
 
     function updateKendalaControlsVisibility(jenisFormat) {
-      const controlsWrap = document.getElementById('kendalaControlsWrapper');
-      const footerWrap = document.getElementById('submitLimitFooterWrapper');
+      const grid = document.getElementById('kendalaControlsGrid');
+      const presetWrap = document.getElementById('kendalaPresetWrapper');
+      const reasonWrap = document.getElementById('kendalaReasonWrapper');
+      const footerWrap = document.getElementById('kendalaFooterWrapper');
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
       const footerSel = document.getElementById('kendalaFooterSelect');
 
-      const showKendalaControls = jenisFormat === 'KENDALA WD';
-      const showSubmitLimitFooter = jenisFormat === 'SUBMIT LIMIT';
-
-      if (controlsWrap) controlsWrap.classList.toggle('hidden', !showKendalaControls);
-      if (!showKendalaControls) {
+      if (jenisFormat === 'PAYMENT ADMIN') {
+        if (grid) grid.classList.add('hidden');
+        if (footerWrap) footerWrap.classList.add('hidden');
         if (sel) sel.value = '';
         if (man) man.value = '';
+        if (footerSel) footerSel.value = '';
+        userPickedKendala = false;
+        userPickedFooter = false;
+        return;
       }
 
-      if (footerWrap) footerWrap.classList.toggle('hidden', !showSubmitLimitFooter);
-      if (!showSubmitLimitFooter && footerSel) {
-        footerSel.value = '';
+      if (jenisFormat === 'KENDALA WD') {
+        if (grid) grid.classList.remove('hidden');
+        if (presetWrap) presetWrap.classList.remove('hidden');
+        if (reasonWrap) reasonWrap.classList.remove('hidden');
+        if (footerWrap) footerWrap.classList.add('hidden');
+        if (footerSel) footerSel.value = '';
+        userPickedFooter = false;
+        return;
       }
+
+      // SUBMIT LIMIT
+      if (grid) grid.classList.add('hidden');
+      if (footerWrap) footerWrap.classList.remove('hidden');
+      if (sel) sel.value = '';
+      if (man) man.value = '';
+      userPickedKendala = false;
     }
 
     function renderKendalaFormat() {
@@ -2020,9 +2014,9 @@ LINK KEMENANGAN :`;
     }
 
     function openKendalaModal(payload) {
-      kendalaPayload = payload && typeof payload === 'object' ? { ...payload } : {};
-      delete kendalaPayload.keterangan;
-      delete kendalaPayload.kendala;
+      kendalaPayload = payload && typeof payload === 'object' ? payload : {};
+      userPickedKendala = false;
+      userPickedFooter = false;
 
       const jenisSel = document.getElementById('kendalaJenisSelect');
       const mappedJenis = mapModeToJenisFormat(kendalaPayload);
@@ -2061,6 +2055,8 @@ LINK KEMENANGAN :`;
 
     function resetKendalaModal() {
       kendalaPayload = {};
+      userPickedKendala = false;
+      userPickedFooter = false;
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
       const footerSel = document.getElementById('kendalaFooterSelect');
