@@ -566,11 +566,18 @@
       <div class="p-6 space-y-4 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <label for="kendalaJenisSelect" class="text-xs font-bold text-slate-200">Pilih Jenis Format:</label>
-          <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
-            class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
-            <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
-            <option value="KENDALA WD">KENDALA WD</option>
-          </select>
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
+              <input id="kendalaIncludePaymentAdmin" type="checkbox" checked onchange="renderKendalaFormat()"
+                class="rounded border-white/20 text-emerald-500 focus:ring-0">
+              <span>Sertakan Format Payment Admin</span>
+            </label>
+            <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
+              class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
+              <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
+              <option value="KENDALA WD">KENDALA WD</option>
+            </select>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1865,6 +1872,28 @@ LINK KEMENANGAN :`;
       return String(raw || '').replace(/\(keterangan\)/gi, '').trim();
     }
 
+    function buildPaymentAdminBlock(d, web, userId, bank) {
+      const username = String(d.username || '-').trim() || '-';
+      const dompet = String(d.dompet_utama || d.dompetUtama || '000').trim() || '000';
+      const nama = String(d.namaRekening || d.nama || '-').trim() || '-';
+      const rek = String(d.noRekening || d.rekening || '-').trim() || '-';
+      const nominalRaw = d.nominalWd ?? d.nominal ?? '';
+      const nominalDigits = String(nominalRaw).replace(/[^\d]/g, '');
+      const nominalFmt = nominalDigits ? Number(nominalDigits).toLocaleString('en-US') : '0';
+      const waktu = String(d.waktu || '-').trim() || '-';
+
+      return [
+        'Informasi Akun & Withdraw',
+        `User Id : ${userId}\tUsername\t: ${username}`,
+        `Dompet Utama\t: ${dompet}\tNama (Sesuai Rekening) : ${nama}`,
+        `Rekening\t: ${rek} ( ${bank} )\tNominal Withdraw\t: Rp. ${nominalFmt}`,
+        `Waktu Aplikasi\t: ${waktu}`,
+        '',
+        `WEB : ${web}`,
+        'sudah di cek dan sah ya ka'
+      ].join('\n');
+    }
+
     function renderKendalaFormat() {
       const d = kendalaPayload || {};
       const web = String(d.web || 'BIDURI189').trim().toUpperCase() || '-';
@@ -1899,6 +1928,11 @@ LINK KEMENANGAN :`;
       }
       if (footer) {
         lines.push(footer);
+      }
+
+      const includePaymentAdmin = document.getElementById('kendalaIncludePaymentAdmin')?.checked !== false;
+      if (includePaymentAdmin) {
+        lines.push('', '---', '', buildPaymentAdminBlock(d, web, userId, bank));
       }
 
       const box = document.getElementById('kendalaOutputBox');
