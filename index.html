@@ -567,15 +567,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <label for="kendalaJenisSelect" class="text-xs font-bold text-slate-200">Pilih Jenis Format:</label>
           <div class="flex flex-wrap items-center gap-3">
-            <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer select-none">
-              <input id="kendalaIncludePaymentAdmin" type="checkbox" checked onchange="renderKendalaFormat()"
-                class="rounded border-white/20 text-emerald-500 focus:ring-0">
-              <span>Sertakan Format Payment Admin</span>
-            </label>
+
             <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
               class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
               <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
               <option value="KENDALA WD">KENDALA WD</option>
+              <option value="PAYMENT ADMIN">PAYMENT ADMIN</option>
             </select>
           </div>
         </div>
@@ -1901,42 +1898,42 @@ LINK KEMENANGAN :`;
       const userId = String(d.userId || d.userid || d.id || '-').trim() || '-';
       const username = String(d.username || '-').trim() || '-';
       const bank = String(d.bank || '-').trim().toUpperCase() || '-';
-      const nominalRaw = d.nominalWd ?? d.nominal ?? '';
-      const nominalFmt = String(nominalRaw).trim().toLowerCase().startsWith('rp')
-        ? String(nominalRaw).trim()
-        : (formatNominalId(nominalRaw) || '-');
-      const noTransaksi = String(
-        d.nomorTransaksi || d.noTransaksi || d.transaksiId || d.idTransaksi || '-'
-      ).trim() || '-';
       const jenisFormat = String(
         document.getElementById('kendalaJenisSelect')?.value || d.jenisFormat || 'SUBMIT LIMIT'
       ).trim().toUpperCase();
-      const keterangan = getSelectedKendalaText();
-      const footer = getSelectedFooterText();
-
-      const lines = [
-        `WEB : ${web}`,
-        `USERNAME : ${username}`,
-        `NOMINAL WD : ${nominalFmt}`,
-        `BANK : ${bank}`,
-        `NOMOR TRANSAKSI : ${noTransaksi}`,
-        ''
-      ];
-
-      if (keterangan) {
-        lines.push(keterangan);
-      }
-      if (footer) {
-        lines.push(footer);
-      }
-
-      const includePaymentAdmin = document.getElementById('kendalaIncludePaymentAdmin')?.checked !== false;
-      if (includePaymentAdmin) {
-        lines.push('', '---', '', buildPaymentAdminBlock(d, web, userId, bank));
-      }
 
       const box = document.getElementById('kendalaOutputBox');
-      if (box) box.value = lines.join('\n');
+      if (jenisFormat === 'PAYMENT ADMIN') {
+        if (box) box.value = buildPaymentAdminBlock(d, web, userId, bank);
+      } else {
+        const nominalRaw = d.nominalWd ?? d.nominal ?? '';
+        const nominalFmt = String(nominalRaw).trim().toLowerCase().startsWith('rp')
+          ? String(nominalRaw).trim()
+          : (formatNominalId(nominalRaw) || '-');
+        const noTransaksi = String(
+          d.nomorTransaksi || d.noTransaksi || d.transaksiId || d.idTransaksi || '-'
+        ).trim() || '-';
+        const keterangan = getSelectedKendalaText();
+        const footer = getSelectedFooterText();
+
+        const lines = [
+          `WEB : ${web}`,
+          `USERNAME : ${username}`,
+          `NOMINAL WD : ${nominalFmt}`,
+          `BANK : ${bank}`,
+          `NOMOR TRANSAKSI : ${noTransaksi}`,
+          ''
+        ];
+
+        if (keterangan) {
+          lines.push(keterangan);
+        }
+        if (footer) {
+          lines.push(footer);
+        }
+
+        if (box) box.value = lines.join('\n');
+      }
 
       const titleEl = document.getElementById('kendalaResultTitle');
       if (titleEl) {
