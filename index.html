@@ -578,7 +578,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
+          <div id="kendalaPresetWrapper" class="hidden">
             <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Nomor Transaksi / Preset Kendala:</label>
             <select id="kendalaSelect" onchange="onKendalaSelectChange()"
               class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-slate-100 outline-none">
@@ -1891,6 +1891,25 @@ LINK KEMENANGAN :`;
       ].join('\n');
     }
 
+    function isKendalaFromTampermonkey(d) {
+      if (!d || typeof d !== 'object') return false;
+      const source = String(d.source || d.type || d.action || d.mode || '').toLowerCase();
+      if (source.includes('kendala')) return true;
+      if (d.fromTampermonkey === true || d.isKendala === true || d.kendalaTriggered === true) return true;
+      return false;
+    }
+
+    function updateKendalaPresetVisibility(d, jenisFormat) {
+      const wrap = document.getElementById('kendalaPresetWrapper');
+      const sel = document.getElementById('kendalaSelect');
+      if (!wrap || !sel) return;
+      const showPreset = jenisFormat === 'KENDALA WD' || isKendalaFromTampermonkey(d);
+      wrap.classList.toggle('hidden', !showPreset);
+      if (!showPreset) {
+        sel.value = '';
+      }
+    }
+
     function renderKendalaFormat() {
       const d = kendalaPayload || {};
       const web = String(d.web || 'BIDURI189').trim().toUpperCase() || '-';
@@ -1902,9 +1921,24 @@ LINK KEMENANGAN :`;
         document.getElementById('kendalaJenisSelect')?.value || d.jenisFormat || 'SUBMIT LIMIT'
       ).trim().toUpperCase();
 
+      updateKendalaPresetVisibility(d, jenisFormat);
+
       const box = document.getElementById('kendalaOutputBox');
       if (jenisFormat === 'PAYMENT ADMIN') {
         if (box) box.value = buildPaymentAdminBlock(d, web, userId, bank);
+      } else if (jenisFormat === 'KENDALA WD') {
+        const kendalaText = getSelectedKendalaText() || '-';
+        if (box) {
+          box.value = [
+            'FORMAT KENDALA WD',
+            '',
+            `GRUP    : ${grup}`,
+            `WEB     : ${web}`,
+            `USER ID : ${userId}`,
+            `BANK    : ${bank}`,
+            `KENDALA : ${kendalaText}`
+          ].join('\n');
+        }
       } else {
         const nominalRaw = d.nominalWd ?? d.nominal ?? '';
         const nominalFmt = String(nominalRaw).trim().toLowerCase().startsWith('rp')
@@ -2027,7 +2061,14 @@ LINK KEMENANGAN :`;
           Boolean(payload.username || payload.userId || payload.noRekening || payload.nominal);
 
         if (isKendala) {
-          openKendalaModal(payload);
+          const triggeredByTampermonkey =
+            payload.source === 'kendala_wd' ||
+            payload.type === 'kendala_wd' ||
+            json.source === 'kendala_wd' ||
+            json.type === 'kendala_wd' ||
+            payload.fromTampermonkey === true ||
+            payload.isKendala === true;
+          openKendalaModal({ ...payload, fromTampermonkey: triggeredByTampermonkey });
           return;
         }
 
