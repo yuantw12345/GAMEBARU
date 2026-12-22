@@ -260,9 +260,24 @@
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
+      .settings-fab {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 60;
+      background: rgba(var(--panel-bg), 0.92);
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      color: var(--accent-light);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
   </style>
 </head>
 <body data-theme="violet" class="text-slate-100 min-h-screen flex flex-col items-center justify-center p-4 md:p-6 relative overflow-x-hidden">
+
+  <button type="button" id="settingsToggle" onclick="openSettingsModal()" class="settings-fab px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 backdrop-blur-md transition" title="Pengaturan Web & Grup">
+    <i class="fa-solid fa-gear"></i>
+    <span>Pengaturan</span>
+  </button>
 
   <button type="button" id="themeToggle" onclick="toggleThemeMenu()" class="theme-fab px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2 backdrop-blur-md transition" title="Pilih tema">
     <i class="fa-solid fa-palette"></i>
@@ -638,6 +653,102 @@
     </div>
   </div>
 
+  <!-- Modal Pengaturan Web & Gruping (Supabase Sync) -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+    <div id="settingsModalContent" class="glass-card rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col transform scale-95 transition-all duration-300 overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#090b12]">
+        <div class="flex items-center gap-3">
+          <div class="p-2 bg-emerald-500/15 text-emerald-400 rounded-xl border border-emerald-500/30">
+            <i class="fa-solid fa-sliders text-base"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white tracking-tight">Pengaturan Web &amp; Gruping</h2>
+            <div class="text-[11px] text-slate-400 font-mono-code mt-0.5">
+              Supabase: <span class="text-emerald-300">web_group_mappings</span> &bull; <span id="settingsSyncStatus" class="text-emerald-400">Siap</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto">
+        <div class="bg-[#06070c]/90 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider">Tambah / Update Web Baru</div>
+            <button type="button" onclick="copySettingsSql()" class="text-[11px] font-mono-code px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">
+              <i class="fa-solid fa-database mr-1 text-emerald-400"></i> Salin SQL Tabel
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="cfgWebInput" class="block text-[11px] font-bold text-slate-300 mb-1">Nama Web</label>
+              <input id="cfgWebInput" type="text" placeholder="Contoh: ANJING189"
+                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono-code uppercase text-white outline-none">
+            </div>
+            <div>
+              <label for="cfgShiftGroupSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Gruping Shift (1-5)</label>
+              <select id="cfgShiftGroupSelect"
+                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono-code text-white outline-none">
+                <option value="1">GRUPING 1</option>
+                <option value="2" selected>GRUPING 2</option>
+                <option value="3">GRUPING 3</option>
+                <option value="4">GRUPING 4</option>
+                <option value="5">GRUPING 5</option>
+              </select>
+            </div>
+            <div>
+              <label for="cfgCustomGroupInput" class="block text-[11px] font-bold text-slate-300 mb-1">Nama Grup</label>
+              <input id="cfgCustomGroupInput" list="customGroupDatalist" type="text" placeholder="Contoh: GRUP INDRAGRUP"
+                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono-code uppercase text-white outline-none">
+              <datalist id="customGroupDatalist"></datalist>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div id="cfgFeedback" class="text-[11px] text-slate-400">Isi web, gruping shift, dan nama grup lalu simpan ke Supabase.</div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="clearCfgForm()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 transition">Bersihkan</button>
+              <button type="button" id="btnSaveWebMapping" onclick="saveWebMappingToSupabase()" class="emerald-active text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Supabase
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#06070c]/90 border border-white/10 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-200 uppercase tracking-wider">
+              Daftar Web Tambahan / Custom (<span id="cfgCountBadge" class="text-emerald-400">0</span>)
+            </div>
+            <input id="cfgFilterInput" type="text" oninput="renderWebMappingsTable()" placeholder="Filter web / grup..."
+              class="bg-[#0c0e17] border border-white/10 focus:border-emerald-400 rounded-xl px-3 py-1.5 text-xs font-mono-code uppercase text-white outline-none w-48">
+          </div>
+
+          <div class="max-h-60 overflow-y-auto rounded-xl border border-white/10">
+            <table class="w-full text-left text-xs font-mono-code">
+              <thead class="bg-[#0c0e17] text-slate-400 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">WEB</th>
+                  <th class="py-2 px-3">SHIFT</th>
+                  <th class="py-2 px-3">NAMA GRUP</th>
+                  <th class="py-2 px-3 text-right">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="cfgMappingsTbody" class="divide-y divide-white/5 text-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-white/10 bg-[#090b12] flex justify-end">
+        <button type="button" onclick="closeSettingsModal()" class="px-5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-xl transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = 'https://keadrtohkrjoltcissqj.supabase.co';
     const SUPABASE_KEY = 'sb_publishable__dXhUS3eSgSx6Op3hVIYpQ_IKMhqMos';
@@ -859,6 +970,7 @@
       fetchLatestBackgroundFromStorage();
       startWibClock();
       loadShiftSchedulesFromSupabase();
+      loadWebMappingsFromSupabase();
     }
 
     if (document.readyState === 'loading') {
@@ -2126,6 +2238,266 @@ LINK KEMENANGAN :`;
       } catch (_) {
         setBridgeStatus(false);
       }
+    }
+
+
+    // === PENGATURAN WEB & GRUPING (SUPABASE SYNC) ===
+    const WEB_MAPPINGS_STORAGE_KEY = 'custom_web_group_mappings_v1';
+    let CUSTOM_WEB_MAPPINGS = {};
+
+    const SUPABASE_SQL_SCHEMA = `create table if not exists public.web_group_mappings (
+  web_name text primary key,
+  shift_group integer not null check (shift_group between 1 and 5),
+  custom_group text not null default '-',
+  updated_at timestamptz not null default now()
+);
+alter table public.web_group_mappings enable row level security;
+drop policy if exists "allow_all_web_group_mappings" on public.web_group_mappings;
+create policy "allow_all_web_group_mappings" on public.web_group_mappings for all using (true) with check (true);`;
+
+    function loadLocalWebMappings() {
+      try {
+        const raw = localStorage.getItem(WEB_MAPPINGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            CUSTOM_WEB_MAPPINGS = parsed;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalWebMappings() {
+      try {
+        localStorage.setItem(WEB_MAPPINGS_STORAGE_KEY, JSON.stringify(CUSTOM_WEB_MAPPINGS));
+      } catch (e) {}
+    }
+
+    function applyWebMappingsToRuntime() {
+      Object.entries(CUSTOM_WEB_MAPPINGS).forEach(([webRaw, info]) => {
+        const web = String(webRaw || '').trim().toUpperCase();
+        if (!web || !info) return;
+        const shiftGroup = Number(info.shift_group);
+        const customGroup = String(info.custom_group || '').trim().toUpperCase();
+
+        if (shiftGroup >= 1 && shiftGroup <= 5) {
+          WEB_TO_GROUP_MAP[web] = shiftGroup;
+          if (!ALL_WEBS.includes(web)) ALL_WEBS.push(web);
+        }
+
+        if (customGroup && customGroup !== '-') {
+          Object.keys(CUSTOM_WEB_GROUPS).forEach(gName => {
+            CUSTOM_WEB_GROUPS[gName] = (CUSTOM_WEB_GROUPS[gName] || []).filter(w => String(w).toUpperCase() !== web);
+          });
+          if (!CUSTOM_WEB_GROUPS[customGroup]) CUSTOM_WEB_GROUPS[customGroup] = [];
+          if (!CUSTOM_WEB_GROUPS[customGroup].includes(web)) CUSTOM_WEB_GROUPS[customGroup].push(web);
+          CUSTOM_WEB_TO_GROUP[web] = customGroup;
+          if (!ALL_CUSTOM_WEBS.includes(web)) ALL_CUSTOM_WEBS.push(web);
+        }
+      });
+
+      const tot = document.getElementById('totalCustomGroups');
+      if (tot) tot.textContent = Object.keys(CUSTOM_WEB_GROUPS).length;
+      populateCustomGroupDatalist();
+      renderWebMappingsTable();
+    }
+
+    function populateCustomGroupDatalist() {
+      const dl = document.getElementById('customGroupDatalist');
+      if (!dl) return;
+      const names = Object.keys(CUSTOM_WEB_GROUPS).sort();
+      dl.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+
+    async function loadWebMappingsFromSupabase() {
+      loadLocalWebMappings();
+      applyWebMappingsToRuntime();
+      const statusEl = document.getElementById('settingsSyncStatus');
+      if (!client) {
+        if (statusEl) statusEl.textContent = 'Lokal Only';
+        return;
+      }
+      try {
+        const { data, error } = await client
+          .from('web_group_mappings')
+          .select('web_name, shift_group, custom_group')
+          .order('web_name', { ascending: true });
+
+        if (error) {
+          if (statusEl) statusEl.textContent = 'Setup SQL Diperlukan';
+          return;
+        }
+
+        if (Array.isArray(data)) {
+          const nextMap = {};
+          data.forEach(row => {
+            const w = String(row.web_name || '').trim().toUpperCase();
+            if (!w) return;
+            nextMap[w] = {
+              shift_group: Number(row.shift_group) || 2,
+              custom_group: String(row.custom_group || '-').trim().toUpperCase() || '-'
+            };
+          });
+          CUSTOM_WEB_MAPPINGS = nextMap;
+          saveLocalWebMappings();
+          applyWebMappingsToRuntime();
+          if (statusEl) statusEl.textContent = 'Sync Supabase ✓';
+        }
+      } catch (e) {
+        if (statusEl) statusEl.textContent = 'Offline / Lokal';
+      }
+    }
+
+    function openSettingsModal() {
+      populateCustomGroupDatalist();
+      renderWebMappingsTable();
+      const modal = document.getElementById('settingsModal');
+      const content = document.getElementById('settingsModalContent');
+      if (!modal || !content) return;
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.remove('opacity-0');
+        content.classList.remove('scale-95');
+      }, 10);
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      const content = document.getElementById('settingsModalContent');
+      if (!modal || !content) return;
+      modal.classList.add('opacity-0');
+      content.classList.add('scale-95');
+      setTimeout(() => modal.classList.add('hidden'), 300);
+    }
+
+    function clearCfgForm() {
+      const w = document.getElementById('cfgWebInput');
+      const s = document.getElementById('cfgShiftGroupSelect');
+      const g = document.getElementById('cfgCustomGroupInput');
+      if (w) w.value = '';
+      if (s) s.value = '2';
+      if (g) g.value = '';
+    }
+
+    function editWebMappingRow(webName) {
+      const clean = String(webName || '').trim().toUpperCase();
+      const info = CUSTOM_WEB_MAPPINGS[clean];
+      if (!info) return;
+      document.getElementById('cfgWebInput').value = clean;
+      document.getElementById('cfgShiftGroupSelect').value = String(info.shift_group || 2);
+      document.getElementById('cfgCustomGroupInput').value = info.custom_group === '-' ? '' : info.custom_group;
+    }
+
+    async function saveWebMappingToSupabase() {
+      const web = (document.getElementById('cfgWebInput')?.value || '').trim().toUpperCase();
+      const shiftGroup = Number(document.getElementById('cfgShiftGroupSelect')?.value || 2);
+      const customGroup = (document.getElementById('cfgCustomGroupInput')?.value || '').trim().toUpperCase() || '-';
+      const feedback = document.getElementById('cfgFeedback');
+      const btn = document.getElementById('btnSaveWebMapping');
+
+      if (!web) {
+        if (feedback) feedback.innerHTML = '<span class="text-rose-400">Nama web wajib diisi.</span>';
+        return;
+      }
+
+      CUSTOM_WEB_MAPPINGS[web] = { shift_group: shiftGroup, custom_group: customGroup };
+      saveLocalWebMappings();
+      applyWebMappingsToRuntime();
+
+      if (!client) {
+        if (feedback) feedback.innerHTML = `<span class="text-emerald-300">Tersimpan lokal: ${web} &rarr; GRUPING ${shiftGroup} / ${customGroup}</span>`;
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      try {
+        const { error } = await client
+          .from('web_group_mappings')
+          .upsert({
+            web_name: web,
+            shift_group: shiftGroup,
+            custom_group: customGroup,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'web_name' });
+
+        if (error) {
+          if (feedback) feedback.innerHTML = `<span class="text-amber-300">Tersimpan lokal, tapi Supabase error: ${error.message}</span>`;
+        } else {
+          if (bgChannel) {
+            bgChannel.send({ type: 'broadcast', event: 'update_web_mappings', payload: { mappings: CUSTOM_WEB_MAPPINGS } });
+          }
+          if (feedback) feedback.innerHTML = `<span class="text-emerald-400">&#10003; Tersimpan di Supabase: ${web} &rarr; GRUPING ${shiftGroup} &bull; ${customGroup}</span>`;
+          document.getElementById('settingsSyncStatus').textContent = 'Sync Supabase ✓';
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function deleteWebMapping(webName) {
+      const clean = String(webName || '').trim().toUpperCase();
+      if (!clean) return;
+      delete CUSTOM_WEB_MAPPINGS[clean];
+      saveLocalWebMappings();
+
+      if (client) {
+        await client.from('web_group_mappings').delete().eq('web_name', clean);
+        if (bgChannel) {
+          bgChannel.send({ type: 'broadcast', event: 'update_web_mappings', payload: { mappings: CUSTOM_WEB_MAPPINGS } });
+        }
+      }
+      renderWebMappingsTable();
+      const feedback = document.getElementById('cfgFeedback');
+      if (feedback) feedback.innerHTML = `<span class="text-amber-300">Menghapus ${clean} dari mapping custom (refresh halaman untuk reset penuh dari daftar bawaan).</span>`;
+    }
+
+    function renderWebMappingsTable() {
+      const tbody = document.getElementById('cfgMappingsTbody');
+      const badge = document.getElementById('cfgCountBadge');
+      const filter = (document.getElementById('cfgFilterInput')?.value || '').trim().toUpperCase();
+      if (!tbody) return;
+
+      const entries = Object.entries(CUSTOM_WEB_MAPPINGS)
+        .filter(([w, info]) => !filter || w.includes(filter) || String(info.custom_group || '').toUpperCase().includes(filter))
+        .sort((a, b) => a[0].localeCompare(b[0]));
+
+      if (badge) badge.textContent = String(entries.length);
+
+      if (entries.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-4 px-3 text-center text-slate-500">Belum ada web tambahan tersimpan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = entries.map(([w, info]) => `
+        <tr class="hover:bg-white/[0.03]">
+          <td class="py-2 px-3 font-bold text-white">${w}</td>
+          <td class="py-2 px-3 text-emerald-300">GRUPING ${info.shift_group}</td>
+          <td class="py-2 px-3 text-slate-300">${info.custom_group || '-'}</td>
+          <td class="py-2 px-3 text-right whitespace-nowrap">
+            <button type="button" onclick="editWebMappingRow('${w}')" class="text-sky-300 hover:text-sky-200 mr-2">Edit</button>
+            <button type="button" onclick="deleteWebMapping('${w}')" class="text-rose-400 hover:text-rose-300">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function copySettingsSql() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SUPABASE_SQL_SCHEMA).then(() => {
+          const feedback = document.getElementById('cfgFeedback');
+          if (feedback) feedback.innerHTML = '<span class="text-emerald-400">&#10003; SQL tabel web_group_mappings disalin ke clipboard.</span>';
+        });
+      }
+    }
+
+    if (bgChannel) {
+      bgChannel.on('broadcast', { event: 'update_web_mappings' }, ({ payload }) => {
+        if (payload && payload.mappings && typeof payload.mappings === 'object') {
+          CUSTOM_WEB_MAPPINGS = payload.mappings;
+          saveLocalWebMappings();
+          applyWebMappingsToRuntime();
+        }
+      });
     }
 
     pollLocalBridge();
