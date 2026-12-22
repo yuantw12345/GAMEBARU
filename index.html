@@ -642,10 +642,42 @@
 
     let client = null;
     let bgChannel = null;
+    let realtimeSupported = false;
+
+    function isRealtimeSupportedInEnv() {
+      try {
+        if (typeof WebSocket === 'undefined') return false;
+        const href = String(window.location && window.location.href || '');
+        if (href.startsWith('blob:') || href.includes('scf.usercontent.goog')) {
+          return false;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     try {
       if (window.supabase && typeof window.supabase.createClient === 'function') {
-        client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-        bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
+        realtimeSupported = isRealtimeSupportedInEnv();
+        client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          realtime: {
+            params: { eventsPerSecond: 10 },
+            transport: realtimeSupported ? undefined : class NoopRealtimeTransport {
+              connect() {}
+              disconnect() {}
+              onOpen() {}
+              onClose() {}
+              onError() {}
+              onMessage() {}
+              send() { return false; }
+              readyState() { return 3; }
+            }
+          }
+        });
+        if (realtimeSupported) {
+          bgChannel = client.channel('app-bg-sync', { config: { broadcast: { self: true } } });
+        }
       }
     } catch (e) {
       console.warn('Supabase init warning:', e);
@@ -942,7 +974,7 @@
       if (matchedWeb) {
         const groupName = CUSTOM_WEB_TO_GROUP[matchedWeb];
         const members = CUSTOM_WEB_GROUPS[groupName] || [];
-        const safeGroupText = groupName.replace(/'/g, "\'");
+        const safeGroupText = groupName.replace(/'/g, "\\'");
 
         cardEl.innerHTML = `
           <div class="space-y-4">
@@ -1226,8 +1258,10 @@
             badge.className = "text-rose-400 font-semibold";
           }
         } else {
-          if (bgChannel) {
-            bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
+          if (bgChannel && realtimeSupported) {
+            try {
+              bgChannel.send({ type: 'broadcast', event: 'update_shift', payload: { schedule: SHIFT_SCHEDULE } });
+            } catch (_) {}
           }
           if (badge) {
             badge.textContent = "Tersimpan di Supabase ✓";
@@ -1239,14 +1273,7 @@
           btnSave.classList.add('hidden');
           document.getElementById('btnToggleEditShift').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>';
         }
-      } catch (err) {
-        console.error("Error upsert shift_schedules:", err);
-      } finally {
-        if (btnSave) btnSave.disabled = false;
-      }
-    }
-
-    if (bgChannel) {
+    if (bgChannel && realtimeSupported) {
       bgChannel.on('broadcast', { event: 'update_shift' }, ({ payload }) => {
         if (payload && payload.schedule) {
           SHIFT_SCHEDULE = payload.schedule;
@@ -1257,7 +1284,9 @@
 
       bgChannel.subscribe((status) => {
         if (status === 'SUBSCRIBED') {
-          bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
+          try {
+            bgChannel.send({ type: 'broadcast', event: 'request_bg', payload: {} });
+          } catch (_) {}
         }
       });
 
@@ -1270,6 +1299,11 @@
           resetBackgroundLocal();
         }
       });
+    } else {
+      const badge = document.getElementById('shiftSyncBadge');
+      if (badge && client) {
+        badge.textContent = "DB Sync (No WS)";
+      }
     }
 
     function getShiftOutputText(grupNum, totalMinutes) {
@@ -1433,10 +1467,10 @@
 
       applyBackground(publicUrl, mediaType);
       localStorage.setItem('custom_app_bg', publicUrl);
-      localStorage.setItem('custom_app_bg_type', mediaType);
-
-      if (bgChannel) {
-        bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: publicUrl, mediaType: mediaType } });
+      if (bgChannel && realtimeSupported) {
+        try {
+          bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: publicUrl, mediaType: mediaType } });
+        } catch (_) {}
       }
       showStatus('Background berhasil disinkronkan & dibersihkan otomatis!', 'success');
 
@@ -1450,8 +1484,10 @@
 
     function resetAndSyncBackground() {
       resetBackgroundLocal();
-      if (bgChannel) {
-        bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: null, mediaType: null } });
+      if (bgChannel && realtimeSupported) {
+        try {
+          bgChannel.send({ type: 'broadcast', event: 'update_bg', payload: { mediaUrl: null, mediaType: null } });
+        } catch (_) {}
       }
       showStatus('Background di-reset untuk semua perangkat.', 'info');
     }
@@ -1914,6 +1950,7 @@ LINK KEMENANGAN :`;
       const grup = findCustomGroupByWeb(web);
       const userId = String(d.userId || d.userid || d.id || '-').trim() || '-';
       const username = String(d.username || '-').trim() || '-';
+      const kendalaUserId = username !== '-' ? username : userId;
       const bank = String(d.bank || '-').trim().toUpperCase() || '-';
       const jenisFormat = String(
         document.getElementById('kendalaJenisSelect')?.value || d.jenisFormat || 'SUBMIT LIMIT'
@@ -1932,7 +1969,7 @@ LINK KEMENANGAN :`;
             '',
             `GRUP    : ${grup}`,
             `WEB     : ${web}`,
-            `USER ID : ${userId}`,
+            `USER ID : ${kendalaUserId}`,
             `BANK    : ${bank}`,
             `KENDALA : ${kendalaText}`
           ].join('\n');
@@ -1969,7 +2006,8 @@ LINK KEMENANGAN :`;
 
       const meta = document.getElementById('kendalaMetaBadge');
       if (meta) {
-        meta.textContent = `WEB: ${web} • GRUP: ${grup} • ID: ${userId}`;
+        const badgeId = jenisFormat === 'KENDALA WD' ? kendalaUserId : userId;
+        meta.textContent = `WEB: ${web} • GRUP: ${grup} • ID: ${badgeId}`;
       }
     }
 
