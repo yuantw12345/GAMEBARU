@@ -1705,7 +1705,36 @@
         }
 
         let maxKemenangan = 0;
-        if (withdrawIndex !== -1) {
+        const searchStart = withdrawIndex !== -1 ? withdrawIndex + 1 : 0;
+        for (const line of lines.slice(searchStart)) {
+          if (line.toLowerCase().includes("transfer back")) {
+            const matches = line.match(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g);
+            if (matches) {
+              const val = parseInt(matches[0].split(".")[0].replace(/,/g, ""), 10);
+              if (!Number.isNaN(val)) {
+                maxKemenangan = val;
+                break;
+              }
+            }
+          }
+        }
+
+        if (maxKemenangan === 0 && searchStart > 0) {
+          for (const line of lines.slice(0, searchStart)) {
+            if (line.toLowerCase().includes("transfer back")) {
+              const matches = line.match(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g);
+              if (matches) {
+                const val = parseInt(matches[0].split(".")[0].replace(/,/g, ""), 10);
+                if (!Number.isNaN(val)) {
+                  maxKemenangan = val;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        if (maxKemenangan === 0 && withdrawIndex !== -1) {
           const wdWindow = lines.slice(withdrawIndex, Math.min(withdrawIndex + 4, lines.length)).join(" ");
           const numsAfterWd = wdWindow.match(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g);
           if (numsAfterWd && numsAfterWd.length >= 2) {
@@ -1714,21 +1743,6 @@
           } else if (numsAfterWd && numsAfterWd.length === 1) {
             const val = parseInt(numsAfterWd[0].split(".")[0].replace(/,/g, ""), 10);
             if (!Number.isNaN(val)) maxKemenangan = val;
-          }
-        }
-
-        if (maxKemenangan === 0) {
-          for (let i = 0; i < lines.length; i++) {
-            if (lines[i].toLowerCase().includes("transfer back")) {
-              const matches = lines[i].match(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b/g);
-              if (matches && matches.length > 0) {
-                const val = parseInt(matches[matches.length - 1].split(".")[0].replace(/,/g, ""), 10);
-                if (!Number.isNaN(val)) {
-                  maxKemenangan = val;
-                  break;
-                }
-              }
-            }
           }
         }
 
