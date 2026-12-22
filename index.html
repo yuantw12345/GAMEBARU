@@ -1883,13 +1883,22 @@ BANK : ${bankVal.toUpperCase()}
 
 Sudah di check dan sah, boleh di format ka ?`;
 
+        let totalDepoVal = String(meta.totalDeposit || '').replace(/[^\d,]/g, '').trim();
+        if (!totalDepoVal) {
+          const tdMatch = rawText.match(/Total Deposit\s*:?\s*([\d,]+)/i);
+          if (tdMatch) totalDepoVal = tdMatch[1].trim();
+        }
+        if (totalDepoVal && /^\d+$/.test(totalDepoVal)) {
+          totalDepoVal = Number(totalDepoVal).toLocaleString("en-US");
+        }
+
         const isiA2 = `FORMAT WD DI ATAS 100JT
 
 ID : ${username}
 WEB : ${web}
 BANK : ${bankFormattedA2}
 DEPOSIT TERAKHIR : ${depoLastStr}
-TOTAL DEPOSIT SELAMA MAIN : 
+TOTAL DEPOSIT SELAMA MAIN : ${totalDepoVal}
 NOMINAL WD : ${nomWdStr}
 KEMENANGAN : ${maxWinStr}
 Kemenangan Provider : ${kemenanganProviderText}
@@ -2296,14 +2305,14 @@ LINK KEMENANGAN :`;
       el.innerHTML = `<i class="fa-solid fa-circle text-[7px] ${dotClass}"></i> Bridge: ${p5002} &bull; ${p5001}`;
     }
 
-    function applyIncomingTransferText(rawText, portNum, bankInfo = '', infoBank = '') {
+    function applyIncomingTransferText(rawText, portNum, bankInfo = '', infoBank = '', totalDeposit = '') {
       const inp = document.getElementById('inputText');
       if (!inp || !rawText || !rawText.trim()) return;
       // Langsung timpa pop-up kendala WD jika ada kiriman copy/transfer terbaru dari port manapun
       hideKendalaModalImmediate();
       inp.value = rawText;
       updateCharCount();
-      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo, infoBank: infoBank });
+      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo, infoBank: infoBank, totalDeposit: totalDeposit });
     }
 
     function computeIncomingSignature(json, payload) {
@@ -2371,9 +2380,14 @@ LINK KEMENANGAN :`;
           payload.informasiBank ||
           ''
         ).trim();
+        const totalDeposit = String(
+          json.totalDeposit ||
+          payload.totalDeposit ||
+          ''
+        ).trim();
 
         if (isCopyTransfer && rawText) {
-          applyIncomingTransferText(rawText, bridge.port, bankInfo, infoBank);
+          applyIncomingTransferText(rawText, bridge.port, bankInfo, infoBank, totalDeposit);
           return;
         }
 
