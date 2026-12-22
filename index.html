@@ -1794,6 +1794,15 @@
         });
 
         const kemenanganProviderText = providerLolos.length > 0 ? providerLolos.join(" dan ") : "-";
+        let bankVal = String(meta.bank || '').trim();
+        if (!bankVal) {
+          const bankIdx = lines.findIndex(l => l.toLowerCase() === 'destinasi bank');
+          if (bankIdx !== -1 && lines[bankIdx + 1] && lines[bankIdx + 1] !== '-') {
+            bankVal = lines[bankIdx + 1].trim();
+          }
+        }
+        if (!bankVal) bankVal = '-';
+
         const nomWdStr = nominalWD.toLocaleString("en-US");
         const maxWinStr = maxKemenangan.toLocaleString("en-US");
         const depoLastStr = depositTerakhir.toLocaleString("en-US");
@@ -1811,7 +1820,7 @@ ${penutupA7}`;
         const isiA3 = `WEB : ${web}
 USERNAME : ${username}
 NOMINAL WD : ${nomWdStr}
-BANK : 
+BANK : ${bankVal}
 
 Sudah di check dan sah, boleh di format ka ?`;
 
@@ -1819,7 +1828,7 @@ Sudah di check dan sah, boleh di format ka ?`;
 
 ID : ${username}
 WEB : ${web}
-BANK : 
+BANK : ${bankVal}
 DEPOSIT TERAKHIR : ${depoLastStr}
 TOTAL DEPOSIT SELAMA MAIN : 
 NOMINAL WD : ${nomWdStr}
@@ -2228,14 +2237,14 @@ LINK KEMENANGAN :`;
       el.innerHTML = `<i class="fa-solid fa-circle text-[7px] ${dotClass}"></i> Bridge: ${p5002} &bull; ${p5001}`;
     }
 
-    function applyIncomingTransferText(rawText, portNum) {
+    function applyIncomingTransferText(rawText, portNum, bankInfo = '') {
       const inp = document.getElementById('inputText');
       if (!inp || !rawText || !rawText.trim()) return;
       // Langsung timpa pop-up kendala WD jika ada kiriman copy/transfer terbaru dari port manapun
       hideKendalaModalImmediate();
       inp.value = rawText;
       updateCharCount();
-      processAndShowResult({ sourcePort: `Port ${portNum}` });
+      processAndShowResult({ sourcePort: `Port ${portNum}`, bank: bankInfo });
     }
 
     function computeIncomingSignature(json, payload) {
@@ -2291,8 +2300,16 @@ LINK KEMENANGAN :`;
           !isExplicitKendala &&
           (payload.source === 'cek_depo' || json.source === 'cek_depo' || Boolean(rawText));
 
+        const bankInfo = String(
+          json.destinasiBank ||
+          payload.destinasiBank ||
+          json.bank ||
+          payload.bank ||
+          ''
+        ).trim();
+
         if (isCopyTransfer && rawText) {
-          applyIncomingTransferText(rawText, bridge.port);
+          applyIncomingTransferText(rawText, bridge.port, bankInfo);
           return;
         }
 
