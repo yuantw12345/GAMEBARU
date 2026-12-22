@@ -564,92 +564,59 @@
       </div>
 
       <div class="p-6 space-y-4 overflow-y-auto">
-        <!-- Dropdown Pilih Mode Format (1 per 1, tidak digabung) -->
-        <div class="bg-[#06070c]/90 border border-emerald-500/30 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <label for="kendalaModeSelect" class="text-xs font-bold text-emerald-300 flex items-center gap-2">
-              <i class="fa-solid fa-list-ul"></i> Pilih Jenis Format:
-            </label>
-            <select id="kendalaModeSelect" onchange="onKendalaModeChange()"
-              class="bg-[#0c0e17] border border-emerald-500/40 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none sm:min-w-[230px]">
-              <option value="kendala_wd">KENDALA WD</option>
-              <option value="payment_admin">PAYMENT ADMIN</option>
-              <option value="submit_limit">SUBMIT LIMIT</option>
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <label for="kendalaJenisSelect" class="text-xs font-bold text-slate-200">Pilih Jenis Format:</label>
+          <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
+            class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
+            <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
+            <option value="KENDALA WD">KENDALA WD</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Nomor Transaksi / Preset Kendala:</label>
+            <select id="kendalaSelect" onchange="onKendalaSelectChange()"
+              class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-slate-100 outline-none">
+              <option value="">-- Kosongkan / Pilih Kendala --</option>
+              <option value="AJUKAN CICIL PER 5JT">AJUKAN CICIL PER 5JT</option>
+              <option value="INVALID">INVALID</option>
+              <option value="UPDATE NAMA REKENING">UPDATE NAMA REKENING</option>
+              <option value="BELUM 1XTO">BELUM 1XTO</option>
+              <option value="DEPO WD">DEPO WD</option>
+              <option value="LIMIT , BANTU SS PROFIL MEMBER">LIMIT , BANTU SS PROFIL MEMBER</option>
+              <option value="LIMIT">LIMIT</option>
+              <option value="BELUM PREMIUM">BELUM PREMIUM</option>
+              <option value="CUT OFF BANK">CUT OFF BANK</option>
             </select>
           </div>
-
-          <!-- Kontrol khusus mode KENDALA WD -->
-          <div id="kendalaReasonControls" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <div>
-              <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pilih Kendala:</label>
-              <select id="kendalaSelect" onchange="onKendalaSelectChange()"
-                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-slate-100 outline-none">
-                <option value="">-- Pilih Kendala --</option>
-                <option value="AJUKAN CICIL PER 5JT">AJUKAN CICIL PER 5JT</option>
-                <option value="INVALID">INVALID</option>
-                <option value="UPDATE NAMA REKENING">UPDATE NAMA REKENING</option>
-                <option value="BELUM 1XTO">BELUM 1XTO</option>
-                <option value="DEPO WD">DEPO WD</option>
-                <option value="LIMIT , BANTU SS PROFIL MEMBER">LIMIT , BANTU SS PROFIL MEMBER</option>
-                <option value="LIMIT">LIMIT</option>
-                <option value="BELUM PREMIUM">BELUM PREMIUM</option>
-                <option value="CUT OFF BANK">CUT OFF BANK</option>
-              </select>
-            </div>
-            <div>
-              <label for="kendalaReasonInput" class="block text-[11px] font-bold text-slate-300 mb-1">Kendala Manual (Opsional):</label>
-              <input id="kendalaReasonInput" type="text" oninput="onKendalaManualInput()"
-                placeholder="Ketik kendala manual..."
-                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-white uppercase outline-none">
-            </div>
+          <div>
+            <label for="kendalaReasonInput" class="block text-[11px] font-bold text-slate-300 mb-1">Keterangan:</label>
+            <input id="kendalaReasonInput" type="text" oninput="onKendalaManualInput()"
+              placeholder="Masukkan keterangan..."
+              class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-white outline-none">
           </div>
+        </div>
 
-          <!-- Kontrol khusus mode SUBMIT LIMIT -->
-          <div id="submitLimitControls" class="hidden space-y-2.5 pt-1">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label for="submitTrxInput" class="block text-[11px] font-bold text-slate-300 mb-1">Nomor Transaksi:</label>
-                <input id="submitTrxInput" type="text" oninput="renderKendalaFormat()"
-                  placeholder="Masukkan nomor transaksi..."
-                  class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-white outline-none">
-              </div>
-              <div>
-                <label for="submitKeteranganInput" class="block text-[11px] font-bold text-slate-300 mb-1">Keterangan:</label>
-                <input id="submitKeteranganInput" type="text" oninput="renderKendalaFormat()"
-                  placeholder="Masukkan keterangan..."
-                  class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs font-mono-code text-white outline-none">
-              </div>
-            </div>
-
-            <div>
-              <label for="submitClosingSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pemilihan Kata-Kata (Bawah Format):</label>
-              <select id="submitClosingSelect" onchange="onSubmitClosingChange()"
-                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
-                <option value="admin">Mohon dibantu submit MANUAL dipanel ya pak/bu untuk pembayaran admin sudah di bayar , terimakasih</option>
-                <option value="autokan">Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih🙏🏻</option>
-                <option value="manual_sah">Mohon dibantu submit MANUAL dipanel ya pak/bu, untuk wd sudah SAH dan sudah di proses MANUAL ya pak/bu terimakasih</option>
-                <option value="custom">Custom / Ketik Manual...</option>
-              </select>
-            </div>
-
-            <div id="submitClosingCustomWrap" class="hidden">
-              <label for="submitClosingCustomInput" class="block text-[11px] font-bold text-slate-300 mb-1">Kata-Kata Custom:</label>
-              <input id="submitClosingCustomInput" type="text" oninput="renderKendalaFormat()"
-                placeholder="Ketik kata-kata penutup submit limit..."
-                class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs text-white outline-none">
-            </div>
-          </div>
+        <div>
+          <label for="kendalaFooterSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pemilihan Kata-Kata (Bawah Format):</label>
+          <select id="kendalaFooterSelect" onchange="renderKendalaFormat()"
+            class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
+            <option value="Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏" selected>Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏</option>
+            <option value="Mohon dibantu proses WD nya ya pak/bu, data sudah sesuai. Terimakasih 🙏">Mohon dibantu proses WD nya ya pak/bu, data sudah sesuai. Terimakasih 🙏</option>
+            <option value="Mohon dicek dan dibantu kendala WD ini ya pak/bu. Terimakasih 🙏">Mohon dicek dan dibantu kendala WD ini ya pak/bu. Terimakasih 🙏</option>
+          </select>
         </div>
 
         <div class="bg-[#06070c] border border-white/10 rounded-2xl p-4 space-y-2.5">
           <div class="flex justify-between items-center text-xs font-semibold text-slate-300">
-            <span id="kendalaOutputTitle">Hasil Format Kendala WD:</span>
+            <span id="kendalaResultTitle">Hasil Format Submit Limit:</span>
             <button type="button" onclick="copyKendalaText()"
               class="emerald-active text-white px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 font-bold text-[11px]">
               <i class="fa-regular fa-copy"></i> Salin <span id="toastKendala" class="text-[10px] text-white hidden">&#10003; Disalin!</span>
             </button>
           </div>
-          <textarea id="kendalaOutputBox" rows="13"
+          <textarea id="kendalaOutputBox" rows="14"
             class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl p-4 text-xs sm:text-sm font-mono-code text-slate-200 whitespace-pre-wrap leading-relaxed outline-none resize-y"></textarea>
         </div>
       </div>
@@ -1846,16 +1813,10 @@ LINK KEMENANGAN :`;
       box.innerHTML = `${icon} <span class="text-slate-200">${msg}</span>`;
     }
 
-    // === BRIDGE 5002 & POP-UP KENDALA WD (1 PER 1 MODE) ===
+    // === BRIDGE 5002 & POP-UP KENDALA WD ===
     const LOCAL_BRIDGE_URL = 'http://127.0.0.1:5002';
     let kendalaPayload = {};
     let lastReceivedTransferId = null;
-
-    const SUBMIT_LIMIT_CLOSINGS = {
-      admin: 'Mohon dibantu submit MANUAL dipanel ya pak/bu untuk pembayaran admin sudah di bayar , terimakasih',
-      autokan: 'Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih🙏🏻',
-      manual_sah: 'Mohon dibantu submit MANUAL dipanel ya pak/bu, untuk wd sudah SAH dan sudah di proses MANUAL ya pak/bu terimakasih'
-    };
 
     function findCustomGroupByWeb(web) {
       const clean = String(web || '').trim().toUpperCase();
@@ -1865,35 +1826,7 @@ LINK KEMENANGAN :`;
     function formatNominalId(val) {
       const digits = String(val ?? '').replace(/[^\d]/g, '');
       if (!digits) return '';
-      return Number(digits).toLocaleString('en-US');
-    }
-
-    function syncKendalaModeControls() {
-      const mode = document.getElementById('kendalaModeSelect')?.value || 'kendala_wd';
-      const reasonCtrl = document.getElementById('kendalaReasonControls');
-      const limitCtrl = document.getElementById('submitLimitControls');
-      const titleEl = document.getElementById('kendalaOutputTitle');
-
-      if (reasonCtrl) reasonCtrl.classList.toggle('hidden', mode !== 'kendala_wd');
-      if (limitCtrl) limitCtrl.classList.toggle('hidden', mode !== 'submit_limit');
-
-      if (titleEl) {
-        if (mode === 'payment_admin') titleEl.textContent = 'Hasil Format Payment Admin:';
-        else if (mode === 'submit_limit') titleEl.textContent = 'Hasil Format Submit Limit:';
-        else titleEl.textContent = 'Hasil Format Kendala WD:';
-      }
-    }
-
-    function onKendalaModeChange() {
-      syncKendalaModeControls();
-      renderKendalaFormat();
-    }
-
-    function onSubmitClosingChange() {
-      const sel = document.getElementById('submitClosingSelect')?.value || 'admin';
-      const wrap = document.getElementById('submitClosingCustomWrap');
-      if (wrap) wrap.classList.toggle('hidden', sel !== 'custom');
-      renderKendalaFormat();
+      return 'Rp. ' + Number(digits).toLocaleString('en-US');
     }
 
     function onKendalaSelectChange() {
@@ -1915,76 +1848,66 @@ LINK KEMENANGAN :`;
     }
 
     function getSelectedKendalaText() {
-      const man = (document.getElementById('kendalaReasonInput')?.value || '').trim().toUpperCase();
-      if (man) return man;
+      const man = (document.getElementById('kendalaReasonInput')?.value || '').trim();
+      if (man) return man.replace(/\(keterangan\)/gi, '').trim();
       const sel = (document.getElementById('kendalaSelect')?.value || '').trim();
-      if (sel) return sel;
-      return String(kendalaPayload.kendala || '').trim() || '-';
+      if (sel) return sel.replace(/\(keterangan\)/gi, '').trim();
+      return String(kendalaPayload.keterangan || kendalaPayload.kendala || '')
+        .replace(/\(keterangan\)/gi, '')
+        .trim();
     }
 
-    function getSelectedSubmitClosingText() {
-      const sel = document.getElementById('submitClosingSelect')?.value || 'admin';
-      if (sel === 'custom') {
-        return (document.getElementById('submitClosingCustomInput')?.value || '').trim();
-      }
-      return SUBMIT_LIMIT_CLOSINGS[sel] || SUBMIT_LIMIT_CLOSINGS.admin;
+    function getSelectedFooterText() {
+      const footerSel = document.getElementById('kendalaFooterSelect');
+      const raw = footerSel
+        ? footerSel.value
+        : 'Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏';
+      return String(raw || '').replace(/\(keterangan\)/gi, '').trim();
     }
 
     function renderKendalaFormat() {
-      const mode = document.getElementById('kendalaModeSelect')?.value || 'kendala_wd';
       const d = kendalaPayload || {};
-      const web = String(d.web || '-').trim().toUpperCase() || '-';
+      const web = String(d.web || 'BIDURI189').trim().toUpperCase() || '-';
       const grup = findCustomGroupByWeb(web);
-      const userId = String(d.userId || d.userid || '-').trim() || '-';
+      const userId = String(d.userId || d.userid || d.id || '-').trim() || '-';
       const username = String(d.username || '-').trim() || '-';
-      const dompet = String(d.dompet_utama || d.dompetUtama || '000').trim() || '000';
-      const nama = String(d.namaRekening || d.nama || '-').trim() || '-';
-      const rek = String(d.noRekening || d.rekening || '-').trim() || '-';
-      const bank = String(d.bank || '-').trim() || '-';
-      const nominalFmt = formatNominalId(d.nominal);
-      const waktu = String(d.waktu || '-').trim() || '-';
+      const bank = String(d.bank || '-').trim().toUpperCase() || '-';
+      const nominalRaw = d.nominalWd ?? d.nominal ?? '';
+      const nominalFmt = String(nominalRaw).trim().toLowerCase().startsWith('rp')
+        ? String(nominalRaw).trim()
+        : (formatNominalId(nominalRaw) || '-');
+      const noTransaksi = String(
+        d.nomorTransaksi || d.noTransaksi || d.transaksiId || d.idTransaksi || '-'
+      ).trim() || '-';
+      const jenisFormat = String(
+        document.getElementById('kendalaJenisSelect')?.value || d.jenisFormat || 'SUBMIT LIMIT'
+      ).trim().toUpperCase();
+      const keterangan = getSelectedKendalaText();
+      const footer = getSelectedFooterText();
 
-      let text = '';
+      const lines = [
+        `WEB : ${web}`,
+        `USERNAME : ${username}`,
+        `NOMINAL WD : ${nominalFmt}`,
+        `BANK : ${bank}`,
+        `NOMOR TRANSAKSI : ${noTransaksi}`,
+        ''
+      ];
 
-      if (mode === 'payment_admin') {
-        text =
-`Informasi Akun & Withdraw
-User Id : ${userId}\tUsername\t: ${username}
-Dompet Utama\t: ${dompet}\tNama (Sesuai Rekening) : ${nama}
-Rekening\t: ${rek} ( ${bank} )\tNominal Withdraw\t: Rp. ${nominalFmt}
-Waktu Aplikasi\t: ${waktu}
-
-WEB : ${web}
-sudah di cek dan sah ya ka`;
-      } else if (mode === 'submit_limit') {
-        const noTrx = (document.getElementById('submitTrxInput')?.value || d.noTransaksi || d.nomorTransaksi || '-').trim() || '-';
-        const ket = (document.getElementById('submitKeteranganInput')?.value || d.keterangan || '').trim();
-        const closing = getSelectedSubmitClosingText();
-
-        text =
-`WEB : ${web}
-USERNAME : ${username}
-NOMINAL WD : Rp. ${nominalFmt}
-BANK : ${bank}
-NOMOR TRANSAKSI : ${noTrx}
-
-(${ket || 'keterangan'})
-
-${closing}`;
-      } else {
-        const kendala = getSelectedKendalaText();
-        text =
-`FORMAT KENDALA WD
-
-GRUP    : ${grup}
-WEB     : ${web}
-USER ID : ${userId}
-BANK    : ${bank}
-KENDALA : ${kendala}`;
+      if (keterangan) {
+        lines.push(keterangan);
+      }
+      if (footer) {
+        lines.push(footer);
       }
 
       const box = document.getElementById('kendalaOutputBox');
-      if (box) box.value = text;
+      if (box) box.value = lines.join('\n');
+
+      const titleEl = document.getElementById('kendalaResultTitle');
+      if (titleEl) {
+        titleEl.textContent = `Hasil Format ${jenisFormat.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}:`;
+      }
 
       const meta = document.getElementById('kendalaMetaBadge');
       if (meta) {
@@ -1994,21 +1917,11 @@ KENDALA : ${kendala}`;
 
     function openKendalaModal(payload) {
       kendalaPayload = payload && typeof payload === 'object' ? payload : {};
-      const modeSel = document.getElementById('kendalaModeSelect');
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
-      const trx = document.getElementById('submitTrxInput');
-      const ket = document.getElementById('submitKeteranganInput');
-
-      if (modeSel && ['kendala_wd', 'payment_admin', 'submit_limit'].includes(kendalaPayload.mode)) {
-        modeSel.value = kendalaPayload.mode;
-      }
       if (sel) sel.value = '';
       if (man) man.value = kendalaPayload.kendala ? String(kendalaPayload.kendala).toUpperCase() : '';
-      if (trx) trx.value = kendalaPayload.noTransaksi || kendalaPayload.nomorTransaksi || '';
-      if (ket) ket.value = kendalaPayload.keterangan || '';
 
-      syncKendalaModeControls();
       renderKendalaFormat();
 
       const modal = document.getElementById('kendalaModal');
@@ -2033,22 +1946,10 @@ KENDALA : ${kendala}`;
 
     function resetKendalaModal() {
       kendalaPayload = {};
-      const modeSel = document.getElementById('kendalaModeSelect');
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
-      const trx = document.getElementById('submitTrxInput');
-      const ket = document.getElementById('submitKeteranganInput');
-      const closingSel = document.getElementById('submitClosingSelect');
-      const closingCustom = document.getElementById('submitClosingCustomInput');
-      if (modeSel) modeSel.value = 'kendala_wd';
       if (sel) sel.value = '';
       if (man) man.value = '';
-      if (trx) trx.value = '';
-      if (ket) ket.value = '';
-      if (closingSel) closingSel.value = 'admin';
-      if (closingCustom) closingCustom.value = '';
-      onSubmitClosingChange();
-      syncKendalaModeControls();
       renderKendalaFormat();
     }
 
@@ -2092,7 +1993,7 @@ KENDALA : ${kendala}`;
           payload.type === 'kendala_wd' ||
           json.source === 'kendala_wd' ||
           json.type === 'kendala_wd' ||
-          Boolean(payload.mode);
+          Boolean(payload.username || payload.userId || payload.noRekening || payload.nominal);
 
         if (isKendala) {
           openKendalaModal(payload);
