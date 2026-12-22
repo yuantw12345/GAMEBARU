@@ -351,7 +351,6 @@
       </div>
 
       <div id="statusBox" class="hidden p-3 rounded-xl text-xs flex items-center gap-2.5 font-medium border bg-[#090b12]"></div>
-
     </div>
 
     <div id="page-cekgrup" class="hidden glass-card rounded-3xl p-5 sm:p-7 space-y-5">
@@ -566,18 +565,16 @@
       <div class="p-6 space-y-4 overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <label for="kendalaJenisSelect" class="text-xs font-bold text-slate-200">Pilih Jenis Format:</label>
-          <div class="flex flex-wrap items-center gap-3">
-
-            <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
-              class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
-              <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
-              <option value="KENDALA WD">KENDALA WD</option>
-              <option value="PAYMENT ADMIN">PAYMENT ADMIN</option>
-            </select>
-          </div>
+          <select id="kendalaJenisSelect" onchange="renderKendalaFormat()"
+            class="bg-[#0c0e17] border border-emerald-500/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs font-mono-code font-bold text-white outline-none min-w-[210px]">
+            <option value="SUBMIT LIMIT" selected>SUBMIT LIMIT</option>
+            <option value="KENDALA WD">KENDALA WD</option>
+            <option value="PAYMENT ADMIN">PAYMENT ADMIN</option>
+          </select>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <!-- Khusus KENDALA WD: Preset & Keterangan -->
+        <div id="kendalaControlsWrapper" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div id="kendalaPresetWrapper">
             <label for="kendalaSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pilihan Keterangan / Preset Kendala:</label>
             <select id="kendalaSelect" onchange="onKendalaSelectChange()"
@@ -602,13 +599,15 @@
           </div>
         </div>
 
-        <div>
+        <!-- Khusus SUBMIT LIMIT: 3 Pilihan Kata-Kata -->
+        <div id="submitLimitFooterWrapper">
           <label for="kendalaFooterSelect" class="block text-[11px] font-bold text-slate-300 mb-1">Pemilihan Kata-Kata (Bawah Format):</label>
           <select id="kendalaFooterSelect" onchange="renderKendalaFormat()"
             class="w-full bg-[#0c0e17] border border-white/10 focus:border-emerald-400/60 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
-            <option value="Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏" selected>Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏</option>
-            <option value="Mohon dibantu proses WD nya ya pak/bu, data sudah sesuai. Terimakasih 🙏">Mohon dibantu proses WD nya ya pak/bu, data sudah sesuai. Terimakasih 🙏</option>
-            <option value="Mohon dicek dan dibantu kendala WD ini ya pak/bu. Terimakasih 🙏">Mohon dicek dan dibantu kendala WD ini ya pak/bu. Terimakasih 🙏</option>
+            <option value="" selected>-- Pilih Kata-Kata (Opsional) --</option>
+            <option value="Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏">Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏</option>
+            <option value="Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk PEMBAYARAN ADMIN sudah di bayarkan. Terimakasih🙏🏻">Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk PEMBAYARAN ADMIN sudah di bayarkan. Terimakasih🙏🏻</option>
+            <option value="Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk WD sudah di cek dan sah dan sudah di proses MANUAL ya pak/bu terimakasih🙏🏻">Mohon dibantu SUBMIT MANUAL dipanel ya pak/bu untuk WD sudah di cek dan sah dan sudah di proses MANUAL ya pak/bu terimakasih🙏🏻</option>
           </select>
         </div>
 
@@ -943,7 +942,7 @@
       if (matchedWeb) {
         const groupName = CUSTOM_WEB_TO_GROUP[matchedWeb];
         const members = CUSTOM_WEB_GROUPS[groupName] || [];
-        const safeGroupText = groupName.replace(/'/g, "\\'");
+        const safeGroupText = groupName.replace(/'/g, "\'");
 
         cardEl.innerHTML = `
           <div class="space-y-4">
@@ -1856,16 +1855,12 @@ LINK KEMENANGAN :`;
       if (man) return man.replace(/\(keterangan\)/gi, '').trim();
       const sel = (document.getElementById('kendalaSelect')?.value || '').trim();
       if (sel) return sel.replace(/\(keterangan\)/gi, '').trim();
-      return String(kendalaPayload.keterangan || kendalaPayload.kendala || '')
-        .replace(/\(keterangan\)/gi, '')
-        .trim();
+      return '';
     }
 
     function getSelectedFooterText() {
       const footerSel = document.getElementById('kendalaFooterSelect');
-      const raw = footerSel
-        ? footerSel.value
-        : 'Mohon dibantu AUTOKAN ya pak/bu untuk WD nya sudah di CEK dan SAH ya pak/bu. Terimakasih 🙏';
+      const raw = footerSel ? footerSel.value : '';
       return String(raw || '').replace(/\(keterangan\)/gi, '').trim();
     }
 
@@ -1891,22 +1886,25 @@ LINK KEMENANGAN :`;
       ].join('\n');
     }
 
-    function isKendalaFromTampermonkey(d) {
-      if (!d || typeof d !== 'object') return false;
-      const source = String(d.source || d.type || d.action || d.mode || '').toLowerCase();
-      if (source.includes('kendala')) return true;
-      if (d.fromTampermonkey === true || d.isKendala === true || d.kendalaTriggered === true) return true;
-      return false;
-    }
-
-    function updateKendalaPresetVisibility(d, jenisFormat) {
-      const wrap = document.getElementById('kendalaPresetWrapper');
+    function updateKendalaControlsVisibility(jenisFormat) {
+      const controlsWrap = document.getElementById('kendalaControlsWrapper');
+      const footerWrap = document.getElementById('submitLimitFooterWrapper');
       const sel = document.getElementById('kendalaSelect');
-      if (!wrap || !sel) return;
-      const showPreset = jenisFormat === 'KENDALA WD' || jenisFormat === 'SUBMIT LIMIT' || isKendalaFromTampermonkey(d);
-      wrap.classList.toggle('hidden', !showPreset);
-      if (!showPreset) {
-        sel.value = '';
+      const man = document.getElementById('kendalaReasonInput');
+      const footerSel = document.getElementById('kendalaFooterSelect');
+
+      const showKendalaControls = jenisFormat === 'KENDALA WD';
+      const showSubmitLimitFooter = jenisFormat === 'SUBMIT LIMIT';
+
+      if (controlsWrap) controlsWrap.classList.toggle('hidden', !showKendalaControls);
+      if (!showKendalaControls) {
+        if (sel) sel.value = '';
+        if (man) man.value = '';
+      }
+
+      if (footerWrap) footerWrap.classList.toggle('hidden', !showSubmitLimitFooter);
+      if (!showSubmitLimitFooter && footerSel) {
+        footerSel.value = '';
       }
     }
 
@@ -1921,7 +1919,7 @@ LINK KEMENANGAN :`;
         document.getElementById('kendalaJenisSelect')?.value || d.jenisFormat || 'SUBMIT LIMIT'
       ).trim().toUpperCase();
 
-      updateKendalaPresetVisibility(d, jenisFormat);
+      updateKendalaControlsVisibility(jenisFormat);
 
       const box = document.getElementById('kendalaOutputBox');
       if (jenisFormat === 'PAYMENT ADMIN') {
@@ -1947,7 +1945,6 @@ LINK KEMENANGAN :`;
         const noTransaksi = String(
           d.nomorTransaksi || d.noTransaksi || d.transaksiId || d.idTransaksi || '-'
         ).trim() || '-';
-        const keterangan = getSelectedKendalaText();
         const footer = getSelectedFooterText();
 
         const lines = [
@@ -1955,15 +1952,11 @@ LINK KEMENANGAN :`;
           `USERNAME : ${username}`,
           `NOMINAL WD : ${nominalFmt}`,
           `BANK : ${bank}`,
-          `NOMOR TRANSAKSI : ${noTransaksi}`,
-          ''
+          `NOMOR TRANSAKSI : ${noTransaksi}`
         ];
 
-        if (keterangan) {
-          lines.push(keterangan);
-        }
         if (footer) {
-          lines.push(footer);
+          lines.push('', footer);
         }
 
         if (box) box.value = lines.join('\n');
@@ -1989,7 +1982,10 @@ LINK KEMENANGAN :`;
     }
 
     function openKendalaModal(payload) {
-      kendalaPayload = payload && typeof payload === 'object' ? payload : {};
+      kendalaPayload = payload && typeof payload === 'object' ? { ...payload } : {};
+      delete kendalaPayload.keterangan;
+      delete kendalaPayload.kendala;
+
       const jenisSel = document.getElementById('kendalaJenisSelect');
       const mappedJenis = mapModeToJenisFormat(kendalaPayload);
       if (jenisSel && mappedJenis) {
@@ -1998,8 +1994,10 @@ LINK KEMENANGAN :`;
 
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
+      const footerSel = document.getElementById('kendalaFooterSelect');
       if (sel) sel.value = '';
-      if (man) man.value = kendalaPayload.kendala ? String(kendalaPayload.kendala).toUpperCase() : '';
+      if (man) man.value = '';
+      if (footerSel) footerSel.value = '';
 
       renderKendalaFormat();
 
@@ -2027,8 +2025,10 @@ LINK KEMENANGAN :`;
       kendalaPayload = {};
       const sel = document.getElementById('kendalaSelect');
       const man = document.getElementById('kendalaReasonInput');
+      const footerSel = document.getElementById('kendalaFooterSelect');
       if (sel) sel.value = '';
       if (man) man.value = '';
+      if (footerSel) footerSel.value = '';
       renderKendalaFormat();
     }
 
