@@ -273,7 +273,8 @@
     .fireworks-fab {
       position: fixed;
       bottom: 18px;
-      right: 18px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 70;
       width: 46px;
       height: 46px;
@@ -289,8 +290,8 @@
       cursor: pointer;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .fireworks-fab:hover { transform: scale(1.08); box-shadow: 0 12px 34px rgba(var(--accent-rgb), 0.45); }
-    .fireworks-fab:active { transform: scale(0.94); }
+    .fireworks-fab:hover { transform: translateX(-50%) scale(1.08); box-shadow: 0 12px 34px rgba(var(--accent-rgb), 0.45); }
+    .fireworks-fab:active { transform: translateX(-50%) scale(0.94); }
     #fireworksCanvas {
       position: fixed;
       inset: 0;
@@ -2769,6 +2770,123 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       let running = false;
       let last = 0;
 
+      let audioCtx = null;
+      let noiseBuf = null;
+
+      function getAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          const len = Math.floor(audioCtx.sampleRate * 1.2);
+          noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playLaunchSound() {
+        const ac = getAudio();
+        if (!ac || !noiseBuf) return;
+        const t = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(500, t);
+        filter.frequency.exponentialRampToValueAtTime(2600, t + 0.5);
+        filter.Q.value = 1.2;
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        src.connect(filter).connect(gain).connect(ac.destination);
+        src.start(t);
+        src.stop(t + 0.65);
+      }
+
+      function playBoomSound(big) {
+        const ac = getAudio();
+        if (!ac || !noiseBuf) return;
+        const t = ac.currentTime;
+        const lvl = big ? 1.6 : 1;
+
+        const osc = ac.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, t);
+        osc.frequency.exponentialRampToValueAtTime(38, t + 0.35);
+        const og = ac.createGain();
+        og.gain.setValueAtTime(0.0001, t);
+        og.gain.exponentialRampToValueAtTime(0.22 * lvl, t + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+        osc.connect(og).connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.55);
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1800, t);
+        lp.frequency.exponentialRampToValueAtTime(220, t + 0.5);
+        const ng = ac.createGain();
+        ng.gain.setValueAtTime(0.0001, t);
+        ng.gain.exponentialRampToValueAtTime(0.2 * lvl, t + 0.01);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+        src.connect(lp).connect(ng).connect(ac.destination);
+        src.start(t);
+        src.stop(t + 0.75);
+
+        const csrc = ac.createBufferSource();
+        csrc.buffer = noiseBuf;
+        const hp = ac.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 3500;
+        const cg = ac.createGain();
+        cg.gain.setValueAtTime(0.0001, t + 0.08);
+        cg.gain.setValueAtTime(0.045 * lvl, t + 0.12);
+        cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+        csrc.connect(hp).connect(cg).connect(ac.destination);
+        csrc.start(t + 0.08);
+        csrc.stop(t + 0.95);
+      }
+
+      const textCache = {};
+      function getTextPoints(text, maxW, maxH) {
+        const key = text + '|' + Math.round(maxW) + '|' + Math.round(maxH);
+        if (textCache[key]) return textCache[key];
+        const fontSize = 220;
+        const font = '900 ' + fontSize + 'px "Plus Jakarta Sans", Arial, sans-serif';
+        const off = document.createElement('canvas');
+        const octx = off.getContext('2d');
+        octx.font = font;
+        const tw = Math.max(10, Math.ceil(octx.measureText(text).width));
+        const th = Math.ceil(fontSize * 1.3);
+        off.width = tw;
+        off.height = th;
+        octx.font = font;
+        octx.fillStyle = '#fff';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillText(text, tw / 2, th / 2);
+        const data = octx.getImageData(0, 0, tw, th).data;
+        const scale = Math.min(maxW / tw, maxH / th);
+        const pts = [];
+        const step = tw > 700 ? 5 : 4;
+        for (let y = 0; y < th; y += step) {
+          for (let x = 0; x < tw; x += step) {
+            if (data[(y * tw + x) * 4 + 3] > 128) {
+              pts.push({ x: (x - tw / 2) * scale, y: (y - th / 2) * scale });
+            }
+          }
+        }
+        const res = { pts: pts, width: tw * scale, height: th * scale };
+        textCache[key] = res;
+        return res;
+      }
+
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.floor(window.innerWidth * dpr);
@@ -2778,29 +2896,29 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       resize();
       window.addEventListener('resize', resize);
 
-      function launchRocket(targetX, targetY) {
-        const startX = targetX + (Math.random() - 0.5) * 200;
+      function launchRocket(targetX, targetY, textSpec) {
+        const startX = targetX + (Math.random() - 0.5) * (textSpec ? 50 : 240);
         const startY = window.innerHeight + 10;
-        const tx = targetX + (Math.random() - 0.5) * 80;
-        const ty = targetY;
         const speed = 10 + Math.random() * 4;
-        const angle = Math.atan2(ty - startY, tx - startX);
+        const angle = Math.atan2(targetY - startY, targetX - startX);
         rockets.push({
           x: startX,
           y: startY,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          targetY: ty,
-          hue: Math.floor(Math.random() * 360)
+          targetY: targetY,
+          hue: Math.floor(Math.random() * 360),
+          textSpec: textSpec || null
         });
+        playLaunchSound();
       }
 
       function explode(x, y, hue) {
-        const count = 70 + Math.floor(Math.random() * 50);
+        const count = 150 + Math.floor(Math.random() * 80);
         const ring = Math.random() < 0.35;
         const twoColor = Math.random() < 0.5;
         const hue2 = (hue + 50 + Math.random() * 140) % 360;
-        const power = ring ? 5.2 : 3 + Math.random() * 4.5;
+        const power = ring ? 5.6 : 3.4 + Math.random() * 5;
         for (let i = 0; i < count; i++) {
           const a = ring ? (i / count) * Math.PI * 2 : Math.random() * Math.PI * 2;
           const s = power * (ring ? 0.85 + Math.random() * 0.3 : Math.pow(Math.random(), 0.6));
@@ -2814,11 +2932,46 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             decay: 0.011 + Math.random() * 0.012,
             gravity: ring ? 0.045 : 0.035 + Math.random() * 0.02,
             friction: 0.972,
-            size: 1.4 + Math.random() * 1.6,
+            size: 1.5 + Math.random() * 1.7,
             flicker: Math.random() < 0.3
           });
         }
-        particles.push({ flash: true, x: x, y: y, life: 1, decay: 0.12, hue: hue });
+        particles.push({ flash: true, x: x, y: y, life: 1, decay: 0.11, hue: hue });
+        playBoomSound(false);
+      }
+
+      function explodeText(cx, cy, spec) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const shape = getTextPoints(spec.text, spec.maxW * w, spec.maxH * h);
+        const pts = shape.pts;
+        if (!pts.length) return;
+        const maxPoints = spec.maxPoints || 1400;
+        const stride = pts.length > maxPoints ? pts.length / maxPoints : 1;
+        for (let fi = 0; fi < pts.length; fi += stride) {
+          const pt = pts[Math.floor(fi)];
+          const a = Math.random() * Math.PI * 2;
+          const s = 2 + Math.random() * 5;
+          particles.push({
+            text: true,
+            x: cx,
+            y: cy,
+            hx: cx + pt.x,
+            hy: cy + pt.y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            hue: spec.hue + Math.random() * 24 - 12,
+            age: 0,
+            life: 1,
+            gravity: 0,
+            friction: 0.94,
+            size: 2 + Math.random() * 1.4,
+            flicker: Math.random() < 0.25,
+            decay: 0.0042
+          });
+        }
+        particles.push({ flash: true, x: cx, y: cy, life: 1, decay: 0.08, hue: spec.hue });
+        playBoomSound(true);
       }
 
       function tick(now) {
@@ -2850,7 +3003,8 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
           ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
           ctx.fill();
           if (r.y <= r.targetY || r.vy >= 0) {
-            explode(r.x, r.y, r.hue);
+            if (r.textSpec) explodeText(r.x, r.y, r.textSpec);
+            else explode(r.x, r.y, r.hue);
             rockets.splice(i, 1);
           }
         }
@@ -2874,6 +3028,35 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
           }
           const px = p.x;
           const py = p.y;
+
+          if (p.text) {
+            p.age += dt / 60;
+            if (p.age < 0.4) {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.vx *= Math.pow(p.friction, dt);
+              p.vy *= Math.pow(p.friction, dt);
+            } else {
+              const k = 1 - Math.pow(0.86, dt);
+              p.x += (p.hx - p.x) * k;
+              p.y += (p.hy - p.y) * k;
+            }
+            if (p.age > 1.3) p.life -= p.decay * dt;
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            const ta = p.flicker ? p.life * (0.65 + Math.random() * 0.35) : p.life;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.strokeStyle = `hsla(${p.hue}, 100%, ${64 + p.life * 22}%, ${ta})`;
+            ctx.lineWidth = p.size;
+            ctx.moveTo(px, py);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            continue;
+          }
+
           p.vx *= Math.pow(p.friction, dt);
           p.vy *= Math.pow(p.friction, dt);
           p.vy += p.gravity * dt;
@@ -2910,22 +3093,48 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       }
 
       window.launchFireworks = function () {
+        getAudio();
         const btn = document.getElementById('fireworksBtn');
         if (btn && btn.animate) {
           btn.animate(
-            [{ transform: 'scale(1)' }, { transform: 'scale(0.9)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }],
+            [
+              { transform: 'translateX(-50%) scale(1)' },
+              { transform: 'translateX(-50%) scale(0.9)' },
+              { transform: 'translateX(-50%) scale(1.1)' },
+              { transform: 'translateX(-50%) scale(1)' }
+            ],
             { duration: 380, easing: 'ease-out' }
           );
         }
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const shots = 5 + Math.floor(Math.random() * 3);
+        const shots = 16 + Math.floor(Math.random() * 7);
         for (let i = 0; i < shots; i++) {
           setTimeout(() => {
-            launchRocket(w * (0.15 + Math.random() * 0.7), h * (0.14 + Math.random() * 0.34));
+            launchRocket(w * (0.08 + Math.random() * 0.84), h * (0.1 + Math.random() * 0.42));
             ensureLoop();
-          }, i * 180 + Math.random() * 120);
+          }, i * 130 + Math.random() * 140);
         }
+        setTimeout(() => {
+          launchRocket(w * 0.5, h * 0.26, {
+            text: '2027',
+            hue: 45,
+            maxW: 0.62,
+            maxH: 0.22,
+            maxPoints: 1100
+          });
+          ensureLoop();
+        }, 500);
+        setTimeout(() => {
+          launchRocket(w * 0.5, h * 0.52, {
+            text: 'HUMAS WD',
+            hue: 190,
+            maxW: 0.84,
+            maxH: 0.2,
+            maxPoints: 1700
+          });
+          ensureLoop();
+        }, 1300);
       };
     })();
 
