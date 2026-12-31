@@ -3328,6 +3328,44 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
         );
         ensureLoop();
       };
+
+      const AUTO_SHOW_AT = new Date('2026-12-31T17:00:00Z').getTime();
+      const AUTO_LEFT_MS = 60 * 1000;
+      const AUTO_RIGHT_MS = 2 * 60 * 1000;
+      let autoShowDone = false;
+
+      function runAutoShow() {
+        if (autoShowDone) return;
+        autoShowDone = true;
+        const t0 = Date.now();
+        window.launchFireworks();
+        const leftTimer = setInterval(() => {
+          if (Date.now() - t0 >= AUTO_LEFT_MS) {
+            clearInterval(leftTimer);
+            startRightSpam();
+            return;
+          }
+          window.launchFireworks();
+        }, 3000);
+
+        function startRightSpam() {
+          const r0 = Date.now();
+          const tick = () => {
+            if (Date.now() - r0 >= AUTO_RIGHT_MS) return;
+            window.launchSingleFirework();
+            setTimeout(tick, 350 + Math.random() * 450);
+          };
+          tick();
+        }
+      }
+
+      setInterval(() => {
+        if (autoShowDone) return;
+        const now = Date.now();
+        if (now >= AUTO_SHOW_AT && now < AUTO_SHOW_AT + AUTO_LEFT_MS + AUTO_RIGHT_MS) {
+          runAutoShow();
+        }
+      }, 500);
     })();
 
     pollAllBridgePorts();
