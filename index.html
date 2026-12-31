@@ -2929,15 +2929,19 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       function launchRocket(targetX, targetY, textSpec, styleSpec) {
         const startX = targetX + (Math.random() - 0.5) * (textSpec ? 50 : 240);
         const startY = window.innerHeight + 10;
-        const speed = 10 + Math.random() * 4;
-        const angle = Math.atan2(targetY - startY, targetX - startX);
+        const g = 0.24;
+        const dy = Math.max(60, startY - targetY);
+        const vy0 = Math.sqrt(2 * g * dy);
+        const tTotal = vy0 / g;
+        const tx = textSpec ? targetX : targetX + (Math.random() - 0.5) * 60;
+        const dx = tx - startX;
         const style = textSpec ? null : (styleSpec ? styleSpec.style : pickStyle());
         const hue = styleSpec ? styleSpec.hue : (style ? styleHue(style) : Math.floor(Math.random() * 360));
         rockets.push({
           x: startX,
           y: startY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
+          vx: dx / tTotal,
+          vy: -vy0,
           targetY: targetY,
           hue: hue,
           style: style,
@@ -3176,7 +3180,7 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
           const py = r.y;
           r.x += r.vx * dt;
           r.y += r.vy * dt;
-          r.vy += 0.045 * dt;
+          r.vy += 0.24 * dt;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.strokeStyle = `hsla(${r.hue}, 100%, 65%, 0.6)`;
