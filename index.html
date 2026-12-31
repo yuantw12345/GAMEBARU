@@ -2780,89 +2780,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       let running = false;
       let last = 0;
 
-      let audioCtx = null;
-      let noiseBuf = null;
-
-      function getAudio() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!audioCtx) {
-          audioCtx = new AC();
-          const len = Math.floor(audioCtx.sampleRate * 1.2);
-          noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const d = noiseBuf.getChannelData(0);
-          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      }
-
-      function playLaunchSound() {
-        const ac = getAudio();
-        if (!ac || !noiseBuf) return;
-        const t = ac.currentTime;
-        const src = ac.createBufferSource();
-        src.buffer = noiseBuf;
-        const filter = ac.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(500, t);
-        filter.frequency.exponentialRampToValueAtTime(2600, t + 0.5);
-        filter.Q.value = 1.2;
-        const gain = ac.createGain();
-        gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.06, t + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-        src.connect(filter).connect(gain).connect(ac.destination);
-        src.start(t);
-        src.stop(t + 0.65);
-      }
-
-      function playBoomSound(big) {
-        const ac = getAudio();
-        if (!ac || !noiseBuf) return;
-        const t = ac.currentTime;
-        const lvl = big ? 1.6 : 1;
-
-        const osc = ac.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(150, t);
-        osc.frequency.exponentialRampToValueAtTime(38, t + 0.35);
-        const og = ac.createGain();
-        og.gain.setValueAtTime(0.0001, t);
-        og.gain.exponentialRampToValueAtTime(0.22 * lvl, t + 0.015);
-        og.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-        osc.connect(og).connect(ac.destination);
-        osc.start(t);
-        osc.stop(t + 0.55);
-
-        const src = ac.createBufferSource();
-        src.buffer = noiseBuf;
-        const lp = ac.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(1800, t);
-        lp.frequency.exponentialRampToValueAtTime(220, t + 0.5);
-        const ng = ac.createGain();
-        ng.gain.setValueAtTime(0.0001, t);
-        ng.gain.exponentialRampToValueAtTime(0.2 * lvl, t + 0.01);
-        ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
-        src.connect(lp).connect(ng).connect(ac.destination);
-        src.start(t);
-        src.stop(t + 0.75);
-
-        const csrc = ac.createBufferSource();
-        csrc.buffer = noiseBuf;
-        const hp = ac.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 3500;
-        const cg = ac.createGain();
-        cg.gain.setValueAtTime(0.0001, t + 0.08);
-        cg.gain.setValueAtTime(0.045 * lvl, t + 0.12);
-        cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-        csrc.connect(hp).connect(cg).connect(ac.destination);
-        csrc.start(t + 0.08);
-        csrc.stop(t + 0.95);
-      }
-
       const glowCache = {};
       function getGlowSprite(hue) {
         const key = Math.round(hue / 3) * 3;
@@ -2927,27 +2844,32 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       window.addEventListener('resize', resize);
 
       function launchRocket(targetX, targetY, textSpec, styleSpec) {
-        const startX = targetX + (Math.random() - 0.5) * (textSpec ? 50 : 240);
+        const startX = targetX + (Math.random() - 0.5) * (textSpec ? 40 : 260);
         const startY = window.innerHeight + 10;
-        const g = 0.24;
-        const dy = Math.max(60, startY - targetY);
-        const vy0 = Math.sqrt(2 * g * dy);
-        const tTotal = vy0 / g;
-        const tx = textSpec ? targetX : targetX + (Math.random() - 0.5) * 60;
-        const dx = tx - startX;
+        const tx = textSpec ? targetX : targetX + (Math.random() - 0.5) * 40;
+        const ty = targetY;
+        const dy = Math.max(80, startY - ty);
+        const dist = Math.hypot(tx - startX, dy);
         const style = textSpec ? null : (styleSpec ? styleSpec.style : pickStyle());
         const hue = styleSpec ? styleSpec.hue : (style ? styleHue(style) : Math.floor(Math.random() * 360));
+        const bend = textSpec ? (Math.random() - 0.5) * 24 : (Math.random() - 0.5) * 300;
         rockets.push({
+          sx: startX,
+          sy: startY,
+          cx: (startX + tx) / 2 + bend,
+          cy: ty + dy * 0.22,
+          tx: tx,
+          ty: ty,
           x: startX,
           y: startY,
-          vx: dx / tTotal,
-          vy: -vy0,
-          targetY: targetY,
+          px: startX,
+          py: startY,
+          t: 0,
+          dur: (textSpec ? 46 : 32 + Math.random() * 20) + dist * 0.016,
           hue: hue,
           style: style,
           textSpec: textSpec || null
         });
-        playLaunchSound();
       }
 
       const STYLES = ['burst', 'ring', 'double', 'willow', 'palm', 'spiral', 'crackle', 'glitter'];
@@ -2989,7 +2911,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             });
           }
           flash(0.1);
-          playBoomSound(false);
           return;
         }
         if (st === 'palm') {
@@ -3010,7 +2931,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             }
           }
           flash(0.1);
-          playBoomSound(false);
           return;
         }
         if (st === 'crackle') {
@@ -3039,7 +2959,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             });
           }
           flash(0.13);
-          playBoomSound(false);
           return;
         }
         if (st === 'glitter') {
@@ -3056,7 +2975,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             });
           }
           flash(0.1);
-          playBoomSound(false);
           return;
         }
         if (st === 'spiral') {
@@ -3073,7 +2991,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             });
           }
           flash(0.11);
-          playBoomSound(false);
           return;
         }
         if (st === 'double') {
@@ -3102,7 +3019,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
             });
           }
           flash(0.11);
-          playBoomSound(false);
           return;
         }
         const count = ring ? 190 + Math.floor(Math.random() * 30) : 150 + Math.floor(Math.random() * 80);
@@ -3124,7 +3040,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
           });
         }
         flash(0.11);
-        playBoomSound(false);
       }
 
       function explodeText(cx, cy, spec) {
@@ -3161,7 +3076,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
           });
         }
         particles.push({ flash: true, x: cx, y: cy, life: 1, decay: 0.08, hue: spec.hue });
-        playBoomSound(true);
       }
 
       function tick(now) {
@@ -3176,23 +3090,54 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
 
         for (let i = rockets.length - 1; i >= 0; i--) {
           const r = rockets[i];
-          const px = r.x;
-          const py = r.y;
-          r.x += r.vx * dt;
-          r.y += r.vy * dt;
-          r.vy += 0.24 * dt;
+          r.t += dt / r.dur;
+          const t = Math.min(1, r.t);
+          const p = 1 - Math.pow(1 - t, 3);
+          const u = 1 - p;
+          r.x = u * u * r.sx + 2 * u * p * r.cx + p * p * r.tx;
+          r.y = u * u * r.sy + 2 * u * p * r.cy + p * p * r.ty;
+
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.strokeStyle = `hsla(${r.hue}, 100%, 65%, 0.6)`;
-          ctx.lineWidth = 2;
-          ctx.moveTo(px, py);
+          ctx.strokeStyle = `hsla(${r.hue}, 100%, 68%, 0.3)`;
+          ctx.lineWidth = 1.6;
+          ctx.moveTo(r.px, r.py);
           ctx.lineTo(r.x, r.y);
           ctx.stroke();
+
+          const nSparks = r.t < 0.72 ? 3 : 1;
+          for (let s = 0; s < nSparks; s++) {
+            const sa = Math.random() * Math.PI * 2;
+            const sp = 0.2 + Math.random() * 1.2;
+            particles.push({
+              x: r.x + (Math.random() - 0.5) * 4,
+              y: r.y + (Math.random() - 0.5) * 4,
+              vx: Math.cos(sa) * sp,
+              vy: Math.sin(sa) * sp + 0.5,
+              hue: r.hue + Math.random() * 20 - 10,
+              life: 1,
+              decay: 0.04 + Math.random() * 0.035,
+              gravity: 0.02,
+              friction: 0.93,
+              size: 1 + Math.random() * 1.1,
+              flicker: true
+            });
+          }
+
+          const spr = getGlowSprite(r.hue);
+          const gs = 18 + p * 8;
+          ctx.globalAlpha = 0.95;
+          ctx.drawImage(spr, r.x - gs / 2, r.y - gs / 2, gs, gs);
+          ctx.globalAlpha = 1;
           ctx.beginPath();
-          ctx.fillStyle = `hsla(${r.hue}, 100%, 78%, 0.95)`;
-          ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = `hsla(${r.hue}, 100%, 90%, 1)`;
+          ctx.arc(r.x, r.y, 1.8, 0, Math.PI * 2);
           ctx.fill();
-          if (r.y <= r.targetY || r.vy >= 0) {
+
+          r.px = r.x;
+          r.py = r.y;
+
+          if (r.t >= 1) {
             if (r.textSpec) explodeText(r.x, r.y, r.textSpec);
             else explode(r.x, r.y, r.hue, r.style);
             rockets.splice(i, 1);
@@ -3288,7 +3233,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       }
 
       window.launchFireworks = function () {
-        getAudio();
         const btn = document.getElementById('fireworksBtn');
         if (btn && btn.animate) {
           btn.animate(
@@ -3333,7 +3277,6 @@ create policy "allow_all_web_group_mappings" on public.web_group_mappings for al
       };
 
       window.launchSingleFirework = function () {
-        getAudio();
         const btn = document.getElementById('fireworksSingleBtn');
         if (btn && btn.animate) {
           btn.animate(
